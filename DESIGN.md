@@ -1,83 +1,62 @@
-# Linear — Style Reference
-> Midnight Command Center: A dark, layered interface lit by precise accents, like a high-tech control panel.
+# Cosmos — Style Reference
+> Linen gallery wall with floating polaroids
 
-**Theme:** dark
+**Theme:** light
 
-Linear presents a sophisticated and focused dark-mode experience, reminiscent of a command center dashboard. A deep charcoal base creates a serious, immersive canvas, while subtle gradients and layered surfaces build depth without harsh contrasts. Distinctive muted text colors (#8a8f98 for secondary, #62666d for tertiary) maintain readability against the dark backdrop. Critically, interaction is marked by a single vivid lime green (#e4f222), applied selectively to primary calls to action, preventing visual clutter and guiding the user's eye with precision.
+Cosmos is a refined, sophisticated interface built on a navy-and-cream palette. The background is pure white (#FFFFFF) — clean and open. Deep navy (#1A2744) anchors all structural elements — nav, headings, buttons, and footer — giving the system authority without relying on pure black. Body copy runs in mid navy (#374766); captions and labels in soft navy (#7A8AA6). Antique gold (#C9A86C) is the single warm accent: it appears on section eyebrow labels (The Problem, Integrations, etc.), the accent word or phrase within every section H2, stat callouts, and decorative rules. Forest green (#2D5A3D) appears only on a small number of secondary eyebrow labels and live state indicators. Type is Instrument Sans (free humanist sans-serif via Google Fonts, self-hosted by Next.js) — weight 400 for display and heading copy; weight 600 for buttons and labels. Surfaces are flat with a single 16px signature radius. No gradients, no shadows.
 
 ## Tokens — Colors
 
 | Name | Value | Token | Role |
 |------|-------|-------|------|
-| Pitch Black | `#08090a` | `--color-pitch-black` | Page background, primary surface for base elements, subtly integrated into shadows for depth. |
-| Graphite | `#0f1011` | `--color-graphite` | Elevated card backgrounds, slightly lighter than the canvas to denote layering. |
-| Deep Slate | `#161718` | `--color-deep-slate` | Secondary elevated card backgrounds, providing another layer of visual hierarchy. |
-| Charcoal Grey | `#23252a` | `--color-charcoal-grey` | Borders and some shadowed card surfaces, framing elements with a subtle distinction. |
-| Muted Ash | `#323334` | `--color-muted-ash` | Subtle borders and dividers, indicating soft separations within the dark theme. |
-| Gunmetal | `#383b3f` | `--color-gunmetal` | Tertiary background elements and input borders, a darker neutral for functional elements. |
-| Porcelain | `#f7f8f8` | `--color-porcelain` | Primary text and icons, providing strong contrast for readability against dark backgrounds. |
-| Light Steel | `#d0d6e0` | `--color-light-steel` | Secondary text and borders, for less prominent information or structural lines. |
-| Storm Cloud | `#8a8f98` | `--color-storm-cloud` | Tertiary text, descriptive labels, and inactive states, recedes into the background for low-priority details. |
-| Fog Grey | `#62666d` | `--color-fog-grey` | Muted text for metadata, timestamps, and further de-emphasized content. |
-| Alabaster | `#e5e5e6` | `--color-alabaster` | Informational borders and subtle fills, often seen in code blocks or explanatory components. |
-| Neon Lime | `#e4f222` | `--color-neon-lime` | Primary action indicators, active states, and focus elements — a high-energy focal point. |
-| Aether Blue | `#5e6ad2` | `--color-aether-blue` | Decorative highlights and occasional background elements, suggesting a technological or informational context. |
-| Forest Green | `#008d2c` | `--color-forest-green` | Positive status indicators, success messages, and related iconography. |
-| Cyan Spark | `#02b8cc` | `--color-cyan-spark` | Informational highlights and unique icon fills, providing a cool accent. |
-| Emerald | `#27a644` | `--color-emerald` | Success and completion states, often paired with green text. |
-| Warning Red | `#eb5757` | `--color-warning-red` | Observed in icon fill, body borderColor, other fill. Extracted usage does not support a distinct primary control color. |
-| Deep Violet | `#6366f1` | `--color-deep-violet` | Background accents in specific content blocks, indicating a distinct informational category. |
-| Amethyst | `#8b5cf6` | `--color-amethyst` | Another variant of violet for backgrounds, used interchangeably with Deep Violet for visual diversity. |
+| Deep Navy | `#1A2744` | `--color-deep-navy` | Nav, all headings, CTA buttons, footer, icon fills — the primary structural anchor |
+| White | `#FFFFFF` | `--color-white` | Page background — clean, open base |
+| Warm Stone | `#E8DFCA` | `--color-warm-stone` | Card fills, alternate section backgrounds — one step deeper than White |
+| Antique Gold | `#C9A86C` | `--color-antique-gold` | **Heading accent** — the colored word/phrase inside every section H2 (e.g. "real estate teams", "in minutes"). Also: section eyebrow labels when colored gold, stat callouts, decorative horizontal rules. Never a large surface fill |
+| Mid Navy | `#374766` | `--color-mid-navy` | All body copy — readable navy, softer than the structural Deep Navy |
+| Soft Navy | `#7A8AA6` | `--color-soft-navy` | Captions, labels, metadata, muted UI — lightest legible navy tone |
+| Forest Green | `#2D5A3D` | `--color-forest-green` | Accent only — eyebrow section labels and live/active state indicators. Two or three uses per page maximum |
+| Navy Border | `rgba(26, 39, 68, 0.12)` | `--color-border` | All card borders and dividers — faint navy tint, almost invisible |
 
 ## Tokens — Typography
 
-### Geist Sans — Primary UI typeface for all body text, captions, labels, and headings. Its clean geometric shapes and tight tracking maintain sharp readability across all sizes on dark backgrounds. · `--font-geist`
-- **Substitute:** Inter, system-ui
-- **Weights:** 400, 500, 600, 700
-- **Sizes:** 11px, 13px, 15px, 17px, 18px, clamp(30px 4vw 52px), clamp(36px 6vw 76px)
-- **Line height:** 1.05, 1.1, 1.6, 1.65, 1.7
-- **Letter spacing:** -0.025em (headings/display), -0.02em (nav logo), -0.01em (card headings), 0.01em (body-sm), 0.1em (labels/caps)
-- **Role:** Primary typeface for all UI text — body copy, captions, labels, headings, navigation, and buttons. Used at weight 500 for headings and interactive elements; 400 for body and descriptive text.
+### Instrument Sans — Free humanist sans-serif on Google Fonts, self-hosted via Next.js `next/font/google`. Warm, legible letterforms designed for UI — high x-height and open apertures make it read cleanly at every size. · `--font-instrument-sans`
+- **Weights available:** 400, 500, 600, 700
+- **Display/headings:** weight 400 — clean and confident at large sizes
+- **Body:** weight 400
+- **Buttons and labels:** weight 600 — clearly heavier than body text
+- **Italic:** True italic variant available; use `fontStyle: 'italic'` for accent phrases (e.g. the italic gold word in the Problem section headline uses Georgia italic — other sections use Instrument Sans regular)
 
-### Editorial New — Accent display typeface for italic emphasis phrases within headings and prominent display text. Used selectively to add editorial contrast against the geometric Geist Sans. · `--font-editorial`
-- **Substitute:** Georgia, serif
-- **Weights:** 400 (italic only)
-- **Style:** italic
-- **Sizes:** Inherits the surrounding heading or display size (clamp ranges)
-- **Line height:** Inherits from parent heading
-- **Letter spacing:** normal (0)
-- **Role:** Accent/display typeface. Applied only to italic span phrases inside section headings (e.g. *"Your AI Sales Agent Moves Faster"*, *"real estate teams"*, *"in minutes"*) and standalone display lines (e.g. FinalCTA subheading). Never used for body text, captions, or UI labels.
+### Heading Color Pattern
+
+Every H2 section heading follows a two-color split:
+- **Main text:** Deep Navy `#1A2744` — the primary heading color
+- **Accent word / phrase (the `<span>`):** Antique Gold `#C9A86C` — always the last phrase in the heading, e.g. "real estate teams", "in minutes", "existing sales stack"
+
+This is the single most consistent typographic rule in the system. Never use Soft Navy (`#7A8AA6`) or Mid Navy (`#374766`) for heading span accents.
+- **Sizes:** 14, 15, 16, 18, 24, 26, 33, 38, 58, 66, 74
+- **Line height:** 0.85–0.90 at 74px, 1.06–1.10 at 33–38px, 1.50 at 14–16px
+- **Letter spacing:** -0.0500em at 74/66/58px, -0.0400em at 38/33px, -0.0200em at 24/26px, -0.0110em at 18/16px, 0 at 14/15px
+- **CSS var:** `--font-instrument-sans` injected by Next.js font loader; fallback stack: `"Instrument Sans", sans-serif`
 
 ### Type Scale
 
-| Role | Font | Size | Weight | Line Height | Letter Spacing | Case |
-|------|------|------|--------|-------------|----------------|------|
-| caption / label | Geist Sans | 11px (0.6875rem) | 500 | 1.4 | 0.1em | uppercase |
-| body-sm | Geist Sans | 13px (0.8125rem) | 400 | 1.6 | 0.01em | normal |
-| body | Geist Sans | 15px (0.9375rem) | 400 | 1.65 | normal | normal |
-| body-lg | Geist Sans | 17px (1.0625rem) | 400 | 1.7 | normal | normal |
-| heading-card | Geist Sans | 15px (0.9375rem) | 500 | 1.1 | -0.01em | normal |
-| heading | Geist Sans | clamp(30px, 4vw, 52px) | 500 | 1.1 | -0.025em | normal |
-| display | Geist Sans | clamp(36px, 6vw, 76px) | 500 | 1.05 | -0.025em | uppercase |
-| display-editorial | Editorial New | inherits heading/display size | 400 italic | inherits | 0 | normal |
-
-Token names:
-
-| Token | Value |
-|-------|-------|
-| `--text-caption` | 11px |
-| `--text-body-sm` | 13px |
-| `--text-body` | 15px |
-| `--text-body-lg` | 17px |
-| `--text-heading-card` | 15px |
-| `--text-heading` | clamp(1.875rem, 4vw, 3.25rem) |
-| `--text-display` | clamp(2.25rem, 6vw, 4.75rem) |
+| Role | Size | Line Height | Letter Spacing | Token |
+|------|------|-------------|----------------|-------|
+| caption | 14px | 1.5 | — | `--text-caption` |
+| body | 16px | 1.5 | -0.18px | `--text-body` |
+| subheading | 18px | 1.29 | -0.2px | `--text-subheading` |
+| heading-sm | 24px | 1.2 | -0.48px | `--text-heading-sm` |
+| heading | 33px | 1.1 | -1.32px | `--text-heading` |
+| heading-lg | 38px | 1.08 | -1.52px | `--text-heading-lg` |
+| display | 58px | 1.06 | -2.32px | `--text-display` |
+| display-xl | 74px | 0.8 | -3.7px | `--text-display-xl` |
 
 ## Tokens — Spacing & Shapes
 
 **Base unit:** 4px
 
-**Density:** compact
+**Density:** comfortable
 
 ### Spacing Scale
 
@@ -85,173 +64,176 @@ Token names:
 |------|-------|-------|
 | 4 | 4px | `--spacing-4` |
 | 8 | 8px | `--spacing-8` |
-| 12 | 12px | `--spacing-12` |
 | 16 | 16px | `--spacing-16` |
 | 20 | 20px | `--spacing-20` |
 | 24 | 24px | `--spacing-24` |
-| 28 | 28px | `--spacing-28` |
 | 32 | 32px | `--spacing-32` |
-| 36 | 36px | `--spacing-36` |
 | 40 | 40px | `--spacing-40` |
 | 48 | 48px | `--spacing-48` |
-| 56 | 56px | `--spacing-56` |
-| 64 | 64px | `--spacing-64` |
-| 80 | 80px | `--spacing-80` |
-| 96 | 96px | `--spacing-96` |
-| 128 | 128px | `--spacing-128` |
+| 72 | 72px | `--spacing-72` |
+| 200 | 200px | `--spacing-200` |
 
 ### Border Radius
 
 | Element | Value |
 |---------|-------|
-| pill | 9999px |
-| tags | 2px |
-| cards | 6px |
-| badges | 4px |
-| inputs | 6px |
-| buttons | 6px |
-| default | 6px |
-
-### Shadows
-
-| Name | Value | Token |
-|------|-------|-------|
-| sm | `rgba(0, 0, 0, 0.4) 0px 2px 4px 0px` | `--shadow-sm` |
-| md | `rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset` | `--shadow-md` |
-| subtle | `rgb(35, 37, 42) 0px 0px 0px 1px inset` | `--shadow-subtle` |
-| subtle-2 | `rgba(0, 0, 0, 0.2) 0px 0px 0px 1px` | `--shadow-subtle-2` |
-| subtle-3 | `rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) ...` | `--shadow-subtle-3` |
-| xl | `rgba(8, 9, 10, 0.6) 0px 4px 32px 0px` | `--shadow-xl` |
-| subtle-4 | `rgba(0, 0, 0, 0.1) 0px 0px 0px 2px` | `--shadow-subtle-4` |
-| subtle-5 | `rgba(0, 0, 0, 0.33) 0px 0px 0px 1px` | `--shadow-subtle-5` |
-| subtle-6 | `rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255...` | `--shadow-subtle-6` |
+| cards | 16px |
+| inputs | 16px |
+| buttons | 16px |
+| imageTiles | 12px |
+| videoContainer | 16px |
 
 ### Layout
 
-- **Section gap:** 24px
-- **Card padding:** 12px
-- **Element gap:** 8px
+- **Page max-width:** 1280px
+- **Section gap:** 80px
+- **Card padding:** 16px
+- **Element gap:** 24px
 
 ## Components
 
-### Primary Action Button
-**Role:** Call to action button
+### Primary Filled Button
+**Role:** Main conversion action (Book a Live Demo, Try Demo)
 
-Filled button with 'Neon Lime' background (#e4f222), 'Pitch Black' text (#08090a), 6px border-radius, and variable padding. Used for primary user actions.
+Deep Navy (#1A2744) fill, White (#FFFFFF) text, Instrument Sans weight 600, 16px font-size, 16px border-radius, 16px vertical / 24px horizontal padding. No shadow, no border. Opacity drops to 0.82 on hover.
 
-### Ghost Navigation Button
-**Role:** Navigation and secondary actions
+### Secondary Outlined Button
+**Role:** Secondary action (Hear a Sample Call, Book Walkthrough)
 
-Ghost button with transparent background, 'Porcelain' text (#f7f8f8), no explicit padding, and 0px border-radius. Navigational links or simple interactive elements.
+Transparent fill, 1px Navy Border, Deep Navy text, 16px radius, 16px/24px padding. Border darkens on hover. Identical sizing to the primary button so they pair as a row.
 
-### Subtle Link Button
-**Role:** Tertiary actions and links
+### Pill Navigation Bar
+**Role:** Top-of-page floating navigation
 
-Ghost button with transparent background, 'Light Steel' text (#d0d6e0), 6px border-radius, and minimal padding (0px top/bottom, 6px left/right). Used for less prominent interactive elements or textual links.
+A single horizontal pill containing the logo (8-dot cluster glyph), Explore / Careers links, centered search input, and Login / Sign up. Background is Paper White with subtle border, 9999px radius, hovers just below the top edge of the viewport with no shadow.
 
-### Navigation Item Button
-**Role:** Sidebar navigation items
+### Search Input
+**Role:** Global search inside the nav pill
 
-Ghost button with transparent background, 'Storm Cloud' text (#8a8f98), 2px border-radius, and no explicit padding. Used for items in a navigation list.
+Borderless text input with a leading magnifier icon, placeholder 'Search Cosmos...' in Stone (#6e6a69). Transparent fill so it sits flush inside the nav pill. 16px text, weight 400.
 
-### Default Card
-**Role:** Content container
+### Floating Image Tile
+**Role:** Scattered collage images in the hero
 
-Card with 'Graphite' background (#0f1011), 6px border-radius, and an outer shadow of rgba(0, 0, 0, 0.4) 0px 2px 4px 0px. Padding is 8px on all sides.
+User-content image cropped to ~12px border-radius, floating at slight rotations or in a loose grid around the hero text. No caption, no border, no shadow — the image is the component. Sized 60–140px, positioned absolutely around the centered headline.
 
-### Elevated Card
-**Role:** Prominent content container
+### Feature Image Card
+**Role:** Three-up feature row showing product capabilities
 
-Card with 'Deep Slate' background (#161718), 12px top border-radius (0px bottom), and an inset shadow of rgb(35, 37, 42) 0px 0px 0px 1px. Padding is 24px vertical and 0px horizontal.
+Large image-first card with a 16px radius. The image fills the card edge-to-edge; below it sits a cosmosOracle weight 400 label at 18px (e.g. 'By color'). No visible border, no shadow, no background color — the image defines the card. Three cards sit in a 3-column grid with 24px gap.
 
-### Nested Card
-**Role:** Internal content grouping
+### Video Container
+**Role:** Full-bleed film/video embed
 
-Card with 'Pitch Black' background (#08090a) and 12px border-radius, no shadow. Padding 8px on all sides, used for containing sub-elements within larger cards.
+A 16px-radius container spanning the page max-width, holding a video poster with a 9-dot loading animation overlaid in white at center. Split text overlay: 'Watch' left-aligned and 'the film' right-aligned at 38px weight 350, with a play triangle between. Small caption 'featuring Odessa Azion' centered near the bottom.
 
-### Input Field
-**Role:** User input fields
+### AI Content Detection Overlay
+**Role:** AI-generated image warning card
 
-Input field with transparent background, 'Porcelain' text (#f7f8f8), 'Charcoal Grey' border (#23252a), and 6px border-radius. Padding is 12px vertical and 14px horizontal.
+Paper White surface with 12px radius, ~280px wide, positioned top-right inside a feature card. Title 'AI content' in Ink Black 16px weight 500, body 'Content detected as likely generated by AI' in Stone 14px. Below: three text buttons — 'Show' (Ink Black, 16px radius, white fill), 'Blur' (neutral), 'Hide' (neutral).
 
-### Subtle Input Field
-**Role:** Search or secondary input fields
+### Text Link with Play Icon
+**Role:** Inline call-to-action link (Watch our new film)
 
-Input field with 'Gunmetal' background (#383b3f), 'Porcelain' text (#f7f8f8), no explicit border, and 0px border-radius. Used for less emphasized data entry.
+Inline at 18px weight 400, Ink Black, preceded by a small triangle play icon. No underline by default; subtle color shift on hover. Used for tertiary navigation cues that should not compete with the button row.
 
-### Badge
-**Role:** Label or tag
+### Theme Toggle
+**Role:** Light/dark mode switch in the nav
 
-Badge with a 'Gunmetal' background (#383b3f), 'Storm Cloud' text (#8a8f98), 4px border-radius, and padding of 0px vertical and 6px horizontal. Used for small categorical labels.
+A small icon-only button (sun/moon glyph) at the right edge of the nav pill, before the Login/Sign up cluster. 32×32px hit area, no visible border, 9999px radius on hover background.
+
+### Eyebrow Label
+**Role:** Small uppercase section pre-title
+
+cosmosOracle weight 500, 15–16px, tracked at 0em, rendered as 'COSMOS' above the hero headline. Sets the editorial tone: small, all-caps, almost a stamp rather than a label.
+
+### Dot Cluster Logo
+**Role:** Brand mark in nav and favicon
+
+Eight small dots arranged in a 3×3 grid with the center dot removed. Always White (#FFFFFF) on Deep Navy nav backgrounds, always at ~18px in the nav, larger at marketing contexts.
 
 ## Do's and Don'ts
 
 ### Do
-- Use 'Pitch Black' (#08090a) for the primary page background to establish the dark theme.
-- Apply 'Porcelain' (#f7f8f8) for all primary text and important icons to ensure readability.
-- Highlight primary interactive elements exclusively with 'Neon Lime' (#e4f222) as a background, restricting its use to guide user attention.
-- Create depth and hierarchy by layering surfaces using 'Pitch Black' (#08090a), 'Graphite' (#0f1011), and 'Deep Slate' (#161718) backgrounds.
-- Use Geist Sans for all body text, captions, labels, and headings with tight letter-spacing (-0.025em for display/heading, 0.1em uppercase for labels) to maintain a clean, precise feel.
-- Reserve Editorial New (italic, weight 400) for accent phrases within section headings and prominent display lines only — never body text or UI controls.
-- Utilize 6px border-radius for all primary buttons, cards, and input fields to maintain a consistent, subtly rounded aesthetic.
-- Use 'Storm Cloud' (#8a8f98) for secondary text and descriptive labels to recede into the background.
+- Use White (#FFFFFF) as the root page background — never pure white at the page level.
+- Use Deep Navy (#1A2744) for nav, all headings, CTA buttons, and the footer — it is the single structural anchor.
+- Use Mid Navy (#374766) for all body copy.
+- Use Soft Navy (#7A8AA6) for captions, labels, and metadata.
+- Use Warm Stone (#E8DFCA) for card backgrounds and alternate section fills.
+- Use Antique Gold (#C9A86C) for the `<span>` accent word inside every section H2, all section eyebrow labels colored gold, stat callouts, and decorative rules — never a large surface fill.
+- Use Forest Green (#2D5A3D) only for eyebrow section labels and live/active indicators — max two or three times per page.
+- Apply Navy Border (`rgba(26, 39, 68, 0.12)`) to all card borders and dividers.
+- Apply 16px border-radius to every container, button, and input.
+- Position the nav as a single floating cream pill at the top of every page.
 
 ### Don't
-- Do not introduce additional bright or saturated colors beyond 'Neon Lime' (#e4f222) for interactive elements; maintain its singular role.
-- Avoid using harsh white backgrounds or light-themed patterns, as the system is anchored in a dark mode aesthetic.
-- Do not deviate from the specified typeface choices; Geist Sans (all UI text) and Editorial New (italic accent phrases only) are fundamental to the visual identity. Do not use Editorial New for body text, captions, or interactive elements.
-- Refrain from using strong, diffuse shadows; elevation is achieved through subtle layering and sharp, contained shadows like rgba(0, 0, 0, 0.4) 0px 2px 4px 0px.
-- Do not apply broad, decorative background gradients across large sections of the UI; gradients are subtle and contained to specific functional areas.
-- Do not use generic border-radii; adhere to 6px for key components like cards and buttons, and 2px for smaller tags, to preserve the signature balance of softness and precision.
-- Avoid large amounts of white space; the design is compact, leveraging an 8px element gap as a standard measurement.
+- Do not use pure #000000 for any text — Deep Navy (#1A2744) is the darkest value in the system.
+- Do not use pure #ffffff as a surface — White (#FFFFFF) is the lightest surface.
+- Do not use Forest Green (#2D5A3D) for headings, body text, buttons, or backgrounds — it is an accent only.
+- Do not use Antique Gold as a fill for buttons or large surfaces — accent text and decorative rules only.
+- Do not apply shadows to cards or buttons — depth comes from White → Warm Stone → Deep Navy layering.
+- Do not mix border-radius values — 16px everywhere, 12px only for image tiles.
+- Do not set body text larger than 18px or below 14px.
 
 ## Surfaces
 
 | Level | Name | Value | Purpose |
 |-------|------|-------|---------|
-| 0 | Pitch Black Canvas | `#08090a` | Base page background and deepest surface level. |
-| 1 | Graphite Card | `#0f1011` | Primary card surface for general content, slightly elevated from the canvas. |
-| 2 | Deep Slate Elevated Card | `#161718` | More prominent card surface, used for focused content sections or lists. |
-| 3 | Charcoal Grey Overlay | `#23252a` | Accent surface for borders, shadows, and subtle overlays, providing clear separation. |
+| 0 | White | `#FFFFFF` | Root page background — the open, warm base |
+| 1 | Warm Stone | `#E8DFCA` | Card fills, alternate section backgrounds — one step deeper |
+| 2 | Deep Navy | `#1A2744` | Nav, headings, buttons, footer — the structural anchor |
 
 ## Elevation
 
-- **Default Card:** `rgba(0, 0, 0, 0.4) 0px 2px 4px 0px`
-- **Sidebar/Menu Element Focus:** `rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset`
-- **Elevated Card Inset:** `rgb(35, 37, 42) 0px 0px 0px 1px inset`
-- **Card Border/Input Focus:** `rgba(0, 0, 0, 0.2) 0px 0px 0px 1px`
-- **Navigation/Button Subtle Lift:** `rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px`
+Cosmos is intentionally flat: no drop shadows on cards, buttons, or the navigation pill. Elevation is communicated through the three-level surface ramp — White (#FFFFFF) at the base, Warm Stone (#E8DFCA) for cards and alternate sections, Deep Navy (#1A2744) for the highest-contrast structural surfaces (nav, footer, dark bands). Resist adding shadows; the contrast between cream, stone, and navy creates perceived depth without them.
 
 ## Imagery
 
-The site's visual language is dominated by UI elements and product screenshots, emphasizing functionality over decorative imagery. Where images appear, they are often contained within realistic product mockups or embedded application frames. Abstract graphics are minimal, primarily serving as subtle background textures or data visualizations. Icons are filled, minimalist, and mono-color, often adopting the 'Porcelain' (#f7f8f8) or 'Storm Cloud' (#8a8f98) neutral palette, enhancing the dashboard aesthetic. The overall density of imagery is low; it serves an explanatory or product showcase role rather than a decorative one.
+Imagery is the product, not decoration. The hero scatters small cropped image tiles (60–140px) at 12px radius around the centered text like polaroids pinned to a gallery wall. The three feature cards lead with edge-to-edge photography and collage — vivid red florals, warm beige bag silhouettes, and moody purple portraiture — each carrying the only chromatic color in the interface. The video container uses a cinematic still (green-tiled interior, soft focus) with a 9-dot loading animation overlaid in white. There are no illustrations, no abstract graphics, no 3D renders. Icons are minimal stroked linework in Ink Black, used sparingly (magnifier, play triangle, sun/moon, social glyphs). Photography style across the collage feels curated and editorial: high contrast, varied subjects, no unified color treatment — the variety is the point.
 
 ## Layout
 
-The page primarily uses a full-bleed structure for background content, with main content sections constrained by a centered maximum width (not explicitly defined but visually present). The hero section features a full-bleed 'Pitch Black' background with a centered, prominent headline. Subsequent sections alternate between dark backgrounds for narrative content and embedded UI examples, often featuring split layouts (text on one side, product UI on the other). Content is generally arranged in vertical stacks or multi-column grids for feature display. Navigation consists of a sticky top bar and frequently observed left-hand sidebar for application-like structures. Spacing is compact yet deliberate, creating a dense but organized information flow.
+Page is centered with a ~1280px max-width content well, though the hero uses full-bleed positioning for the scattered image tiles. The hero is a centered text stack: eyebrow ('COSMOS') → 74px headline → two-button row, all vertically and horizontally centered while image tiles float around the periphery at varied rotations. Below the hero, the video container spans the full content width at 16px radius. The feature row is a strict 3-column grid with 24px gap, each cell leading with an image and trailing with a 18px label. Navigation is a single floating pill bar that hovers near the top of the viewport on every page, containing logo, two text links, centered search, theme toggle, and Login/Sign up — it never duplicates into a secondary bar. Vertical rhythm between sections is generous (80px+), giving each band room to breathe like separate gallery rooms.
 
 ## Agent Prompt Guide
 
-Quick Color Reference:
-- text: #f7f8f8 (Porcelain)
-- background: #08090a (Pitch Black)
-- border: #23252a (Charcoal Grey)
-- accent: #5e6ad2 (Aether Blue)
-- primary action: #e4f222 (filled action)
+**Quick Color Reference**
+- structural / nav / headings / buttons / footer: #1A2744 (Deep Navy)
+- background: #FFFFFF (White)
+- card / section alt: #E8DFCA (Warm Stone)
+- text body: #374766 (Mid Navy)
+- text muted / labels / captions: #7A8AA6 (Soft Navy)
+- heading accent span (colored word inside every H2): #C9A86C (Antique Gold)
+- section eyebrow labels (gold variant, e.g. "The Problem"): #C9A86C (Antique Gold)
+- stat callouts and decorative rules: #C9A86C (Antique Gold)
+- accent (eyebrow labels, live indicator only): #2D5A3D (Forest Green)
+- border: rgba(26, 39, 68, 0.12) (Navy Border)
 
-3-5 Example Component Prompts:
-- Create a call-to-action button: 'Neon Lime' background (#e4f222), 'Pitch Black' text (#08090a), Geist Sans weight 500 at 11px uppercase with 0.1em letter-spacing, 9999px border-radius (pill), 14px vertical and 24px horizontal padding.
-- Create a default card with content: dark surface background (oklch(0.09 0 0)), 6px border-radius, 1px border at oklch(1 0 0 / 0.10). Inside, use Geist Sans weight 400 at 15px with near-white text (oklch(0.97 0 0)) for body, and a card heading at 15px weight 500 letter-spacing -0.01em. Apply 32px padding.
-- Create a section heading with editorial accent: Geist Sans weight 500 at clamp(1.875rem, 4vw, 3.25rem), letter-spacing -0.025em, near-white (oklch(0.97 0 0)) for the main phrase; wrap the accent phrase in an italic Editorial New span at weight 400 (no letter-spacing override) in #a1a1aa.
-- Create a label / eyebrow: Geist Sans weight 500 at 11px, uppercase, letter-spacing 0.1em, color #a1a1aa.
-- Create an integration pill: Geist Sans weight 500 at 13px, oklch(0.09 0 0) background, 1px border oklch(1 0 0 / 0.12), 8px border-radius, 10px vertical and 22px horizontal padding, color oklch(0.90 0 0).
+**3-5 Example Component Prompts**
+1. *Hero headline*: Center a 74px cosmosOracle weight 350 headline in #0d0d0d with letter-spacing -3.7px and line-height 0.80. Above it place a 15px weight 500 'COSMOS' eyebrow in Ink Black, tracked at 0. Below place a two-button row: a filled Ink Black button with white 16px text at weight 500, 16px radius, 16px/24px padding, beside a white outlined button with 1px Ink Black border at 12% opacity, identical radius and padding. All on a #f7f5f3 canvas.
+
+2. *Feature image card*: A 3-column grid card with 16px radius, edge-to-edge image filling the card (no padding around the image), and a 18px cosmosOracle weight 400 label in Ink Black below the image at 16px top spacing. No border, no shadow. Gap between cards: 24px.
+
+3. *Floating image tile (hero collage)*: A 100px square user-content image with 12px border-radius, positioned absolutely with a slight 2–4° rotation, no border, no shadow, sitting on the Linen Canvas around the hero text. No caption.
+
+4. *Video container*: A full-width (within 1280px max) 16:9 container with 16px radius, holding a photographic poster image. Overlay a 3×3 grid of 8 white dots (center removed) at 60% opacity in the center. Place 'Watch' left-aligned and 'the film' right-aligned at 38px weight 350 in white, with a small white play triangle between them. Small 14px caption 'featuring …' centered near the bottom in white at 70% opacity.
+
+5. *AI content overlay*: A 280px wide Paper White (#ffffff) card with 12px radius, positioned top-right of a feature image. Title 'AI content' in 16px weight 500 Ink Black, body text 'Content detected as likely generated by AI' in 14px Stone. Three text buttons below: 'Show' as a small filled Ink Black button (16px radius, white text, 8px/16px padding), 'Blur' and 'Hide' as neutral text buttons in Stone.
+
+## Typography Signature
+
+The defining typographic choice is weight-400 Instrument Sans at every display size — no bold, no heavy weight. The large display headlines (68–74px) use weight 400, letter-spacing -0.05em, and line-height 0.90, which makes them feel architectural and calm rather than aggressive. Within each H2 section heading, the final phrase is wrapped in a `<span>` at Antique Gold (#C9A86C) — this two-color heading pattern is the single most consistent rule in the system. Buttons and labels step up to weight 600 and use pill shapes (border-radius: 9999px) with a button-in-button trailing arrow circle. The exception to Instrument Sans is the italic word in the Problem section headline, which uses Georgia italic for contrast — this is the only serif usage.
+
+## Image-First Component Rule
+
+Cosmos is a visual product, so the component system intentionally limits UI chrome and lets images do the work. The rule: if a component is not navigation, input, or a button, it is probably an image card with a small text label. Resist building dashboards, tables, or data-dense UI; this system is for galleries, feeds, and discovery surfaces where the image is the unit of value.
 
 ## Similar Brands
 
-- **Vercel** — Dark UI with strong typography, geometric layouts, and selective use of brand accent colors for interactivity.
-- **GitHub** — Emphasis on functional, dark-themed UI for developer tools, prioritizing information density and code readability.
-- **Notion (dark mode)** — Layered dark surfaces creating depth, clear typography, and a subdued palette for a productivity application.
-- **Raycast** — High-contrast dark mode, minimalist design, and an emphasis on technical tools with clear interaction points.
+- **Are.na** — Same white canvas, monochrome UI that stays out of the way of user-curated imagery, and an editorial single-typeface approach to a visual bookmarking product
+- **Pinterest** — Image-led grid systems and the philosophy that color belongs to user content, not the interface chrome
+- **VSCO** — Gallery-wall aesthetic with floating image tiles, minimal text UI, and a single warm neutral background that frames rather than competes with photography
+- **Cargo (cargo.site)** — Portfolio-first visual discovery tools that use restrained typography and generous whitespace to let creator imagery dominate
 
 ## Quick Start
 
@@ -259,118 +241,92 @@ Quick Color Reference:
 
 ```css
 :root {
-  /* Colors */
-  --color-pitch-black: #08090a;
-  --color-graphite: #0f1011;
-  --color-deep-slate: #161718;
-  --color-charcoal-grey: #23252a;
-  --color-muted-ash: #323334;
-  --color-gunmetal: #383b3f;
-  --color-porcelain: #f7f8f8;
-  --color-light-steel: #d0d6e0;
-  --color-storm-cloud: #8a8f98;
-  --color-fog-grey: #62666d;
-  --color-alabaster: #e5e5e6;
-  --color-neon-lime: #e4f222;
-  --color-aether-blue: #5e6ad2;
-  --color-forest-green: #008d2c;
-  --color-cyan-spark: #02b8cc;
-  --color-emerald: #27a644;
-  --color-warning-red: #eb5757;
-  --color-deep-violet: #6366f1;
-  --color-amethyst: #8b5cf6;
+  /* Colors — Surfaces */
+  --color-warm-cream:  #FFFFFF;
+  --color-warm-stone:  #E8DFCA;
+
+  /* Colors — Structural */
+  --color-deep-navy:   #1A2744;
+
+  /* Colors — Typography */
+  --color-mid-navy:    #374766;
+  --color-soft-navy:   #7A8AA6;
+
+  /* Colors — Accents */
+  --color-antique-gold:  #C9A86C;
+  --color-forest-green:  #2D5A3D;
+
+  /* Colors — Border */
+  --color-border: rgba(26, 39, 68, 0.12);
 
   /* Typography — Font Families */
-  --font-geist: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-editorial: 'Editorial New', 'PP Editorial New', Georgia, serif;
+  --font-instrument-sans: "Instrument Sans", sans-serif;
 
   /* Typography — Scale */
-  --text-caption: 0.6875rem;    /* 11px */
-  --leading-caption: 1.4;
-  --tracking-caption: 0.1em;
-  --text-body-sm: 0.8125rem;    /* 13px */
-  --leading-body-sm: 1.6;
-  --tracking-body-sm: 0.01em;
-  --text-body: 0.9375rem;       /* 15px */
-  --leading-body: 1.65;
-  --tracking-body: 0;
-  --text-body-lg: 1.0625rem;    /* 17px */
-  --leading-body-lg: 1.7;
-  --tracking-body-lg: 0;
-  --text-heading-card: 0.9375rem;
-  --leading-heading-card: 1.1;
-  --tracking-heading-card: -0.01em;
-  --text-heading: clamp(1.875rem, 4vw, 3.25rem);
+  --text-caption: 14px;
+  --leading-caption: 1.5;
+  --text-body: 16px;
+  --leading-body: 1.5;
+  --tracking-body: -0.18px;
+  --text-subheading: 18px;
+  --leading-subheading: 1.29;
+  --tracking-subheading: -0.2px;
+  --text-heading-sm: 24px;
+  --leading-heading-sm: 1.2;
+  --tracking-heading-sm: -0.48px;
+  --text-heading: 33px;
   --leading-heading: 1.1;
-  --tracking-heading: -0.025em;
-  --text-display: clamp(2.25rem, 6vw, 4.75rem);
-  --leading-display: 1.05;
-  --tracking-display: -0.025em;
+  --tracking-heading: -1.32px;
+  --text-heading-lg: 38px;
+  --leading-heading-lg: 1.08;
+  --tracking-heading-lg: -1.52px;
+  --text-display: 58px;
+  --leading-display: 1.06;
+  --tracking-display: -2.32px;
+  --text-display-xl: 74px;
+  --leading-display-xl: 0.8;
+  --tracking-display-xl: -3.7px;
 
   /* Typography — Weights */
+  --font-weight-w350: 350;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
 
   /* Spacing */
   --spacing-unit: 4px;
   --spacing-4: 4px;
   --spacing-8: 8px;
-  --spacing-12: 12px;
   --spacing-16: 16px;
   --spacing-20: 20px;
   --spacing-24: 24px;
-  --spacing-28: 28px;
   --spacing-32: 32px;
-  --spacing-36: 36px;
   --spacing-40: 40px;
   --spacing-48: 48px;
-  --spacing-56: 56px;
-  --spacing-64: 64px;
-  --spacing-80: 80px;
-  --spacing-96: 96px;
-  --spacing-128: 128px;
+  --spacing-72: 72px;
+  --spacing-200: 200px;
 
   /* Layout */
-  --section-gap: 24px;
-  --card-padding: 12px;
-  --element-gap: 8px;
+  --page-max-width: 1280px;
+  --section-gap: 60px;
+  --card-padding: 16px;
+  --element-gap: 24px;
 
   /* Border Radius */
-  --radius-sm: 2px;
-  --radius-md: 6px;
   --radius-xl: 12px;
   --radius-2xl: 16px;
-  --radius-2xl-2: 22px;
-  --radius-full: 400px;
-  --radius-full-2: 9999px;
+  --radius-2xl-2: 19px;
 
   /* Named Radii */
-  --radius-pill: 9999px;
-  --radius-tags: 2px;
-  --radius-cards: 6px;
-  --radius-badges: 4px;
-  --radius-inputs: 6px;
-  --radius-buttons: 6px;
-  --radius-default: 6px;
-
-  /* Shadows */
-  --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
-  --shadow-md: rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset;
-  --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
-  --shadow-subtle-2: rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
-  --shadow-subtle-3: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
-  --shadow-xl: rgba(8, 9, 10, 0.6) 0px 4px 32px 0px;
-  --shadow-subtle-4: rgba(0, 0, 0, 0.1) 0px 0px 0px 2px;
-  --shadow-subtle-5: rgba(0, 0, 0, 0.33) 0px 0px 0px 1px;
-  --shadow-subtle-6: rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+  --radius-cards: 16px;
+  --radius-inputs: 16px;
+  --radius-buttons: 16px;
+  --radius-imagetiles: 12px;
+  --radius-videocontainer: 16px;
 
   /* Surfaces */
-  --surface-pitch-black-canvas: #08090a;
-  --surface-graphite-card: #0f1011;
-  --surface-deep-slate-elevated-card: #161718;
-  --surface-charcoal-grey-overlay: #23252a;
+  --surface-warm-cream: #FFFFFF;
+  --surface-warm-stone: #E8DFCA;
+  --surface-deep-navy:  #1A2744;
 }
 ```
 
@@ -378,90 +334,67 @@ Quick Color Reference:
 
 ```css
 @theme {
-  /* Colors */
-  --color-pitch-black: #08090a;
-  --color-graphite: #0f1011;
-  --color-deep-slate: #161718;
-  --color-charcoal-grey: #23252a;
-  --color-muted-ash: #323334;
-  --color-gunmetal: #383b3f;
-  --color-porcelain: #f7f8f8;
-  --color-light-steel: #d0d6e0;
-  --color-storm-cloud: #8a8f98;
-  --color-fog-grey: #62666d;
-  --color-alabaster: #e5e5e6;
-  --color-neon-lime: #e4f222;
-  --color-aether-blue: #5e6ad2;
-  --color-forest-green: #008d2c;
-  --color-cyan-spark: #02b8cc;
-  --color-emerald: #27a644;
-  --color-warning-red: #eb5757;
-  --color-deep-violet: #6366f1;
-  --color-amethyst: #8b5cf6;
+  /* Colors — Surfaces */
+  --color-warm-cream:  #FFFFFF;
+  --color-warm-stone:  #E8DFCA;
 
-  /* Typography — Font Families */
-  --font-geist: var(--font-geist-sans), 'Geist', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-editorial: 'Editorial New', 'PP Editorial New', Georgia, serif;
+  /* Colors — Structural */
+  --color-deep-navy:   #1A2744;
+
+  /* Colors — Typography */
+  --color-mid-navy:    #374766;
+  --color-soft-navy:   #7A8AA6;
+
+  /* Colors — Accents */
+  --color-antique-gold:  #C9A86C;
+  --color-forest-green:  #2D5A3D;
+
+  /* Colors — Border */
+  --color-border: rgba(26, 39, 68, 0.12);
+
+  /* Typography */
+  --font-instrument-sans: "Instrument Sans", sans-serif;
 
   /* Typography — Scale */
-  --text-caption: 0.6875rem;
-  --leading-caption: 1.4;
-  --tracking-caption: 0.1em;
-  --text-body-sm: 0.8125rem;
-  --leading-body-sm: 1.6;
-  --tracking-body-sm: 0.01em;
-  --text-body: 0.9375rem;
-  --leading-body: 1.65;
-  --tracking-body: 0;
-  --text-body-lg: 1.0625rem;
-  --leading-body-lg: 1.7;
-  --tracking-body-lg: 0;
-  --text-heading-card: 0.9375rem;
-  --leading-heading-card: 1.1;
-  --tracking-heading-card: -0.01em;
-  --text-heading: clamp(1.875rem, 4vw, 3.25rem);
+  --text-caption: 14px;
+  --leading-caption: 1.5;
+  --text-body: 16px;
+  --leading-body: 1.5;
+  --tracking-body: -0.18px;
+  --text-subheading: 18px;
+  --leading-subheading: 1.29;
+  --tracking-subheading: -0.2px;
+  --text-heading-sm: 24px;
+  --leading-heading-sm: 1.2;
+  --tracking-heading-sm: -0.48px;
+  --text-heading: 33px;
   --leading-heading: 1.1;
-  --tracking-heading: -0.025em;
-  --text-display: clamp(2.25rem, 6vw, 4.75rem);
-  --leading-display: 1.05;
-  --tracking-display: -0.025em;
+  --tracking-heading: -1.32px;
+  --text-heading-lg: 38px;
+  --leading-heading-lg: 1.08;
+  --tracking-heading-lg: -1.52px;
+  --text-display: 58px;
+  --leading-display: 1.06;
+  --tracking-display: -2.32px;
+  --text-display-xl: 74px;
+  --leading-display-xl: 0.8;
+  --tracking-display-xl: -3.7px;
 
   /* Spacing */
   --spacing-4: 4px;
   --spacing-8: 8px;
-  --spacing-12: 12px;
   --spacing-16: 16px;
   --spacing-20: 20px;
   --spacing-24: 24px;
-  --spacing-28: 28px;
   --spacing-32: 32px;
-  --spacing-36: 36px;
   --spacing-40: 40px;
   --spacing-48: 48px;
-  --spacing-56: 56px;
-  --spacing-64: 64px;
-  --spacing-80: 80px;
-  --spacing-96: 96px;
-  --spacing-128: 128px;
+  --spacing-72: 72px;
+  --spacing-200: 200px;
 
   /* Border Radius */
-  --radius-sm: 2px;
-  --radius-md: 6px;
   --radius-xl: 12px;
   --radius-2xl: 16px;
-  --radius-2xl-2: 22px;
-  --radius-full: 400px;
-  --radius-full-2: 9999px;
-
-  /* Shadows */
-  --shadow-sm: rgba(0, 0, 0, 0.4) 0px 2px 4px 0px;
-  --shadow-md: rgba(0, 0, 0, 0.2) 0px 0px 12px 0px inset;
-  --shadow-subtle: rgb(35, 37, 42) 0px 0px 0px 1px inset;
-  --shadow-subtle-2: rgba(0, 0, 0, 0.2) 0px 0px 0px 1px;
-  --shadow-subtle-3: rgba(0, 0, 0, 0.01) 0px 5px 2px 0px, rgba(0, 0, 0, 0.04) 0px 3px 2px 0px, rgba(0, 0, 0, 0.07) 0px 1px 1px 0px, rgba(0, 0, 0, 0.08) 0px 0px 1px 0px;
-  --shadow-xl: rgba(8, 9, 10, 0.6) 0px 4px 32px 0px;
-  --shadow-subtle-4: rgba(0, 0, 0, 0.1) 0px 0px 0px 2px;
-  --shadow-subtle-5: rgba(0, 0, 0, 0.33) 0px 0px 0px 1px;
-  --shadow-subtle-6: rgba(255, 255, 255, 0.03) 0px 0px 0px 1px inset, rgba(255, 255, 255, 0.04) 0px 1px 0px 0px inset, rgba(0, 0, 0, 0.6) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 4px 4px 0px;
+  --radius-2xl-2: 19px;
 }
 ```
