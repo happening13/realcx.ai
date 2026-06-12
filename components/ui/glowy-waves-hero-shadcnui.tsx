@@ -499,7 +499,7 @@ export function GlowyWavesHero() {
           marginInline: 'auto',
           paddingInline: 'var(--section-px)',
           display: 'grid',
-          gridTemplateColumns: '1fr auto',
+          gridTemplateColumns: '1fr 1fr',
           gap: 'clamp(2rem, 4vw, 4rem)',
           alignItems: 'center',
         }}
@@ -539,7 +539,7 @@ export function GlowyWavesHero() {
             style={{
               ...COSMOS,
               color: '#374766',
-              fontSize: '17px',
+              fontSize: '18px',
               fontWeight: 400,
               lineHeight: 1.6,
               letterSpacing: '-0.01em',
@@ -599,14 +599,14 @@ export function GlowyWavesHero() {
           {/* Microcopy */}
           <motion.p
             variants={itemVariants}
-            style={{ ...COSMOS, color: '#7A8AA6', fontSize: '13px', fontWeight: 400 }}
+            style={{ ...COSMOS, color: '#7A8AA6', fontSize: '1rem', fontWeight: 400 }}
           >
             No complex setup. Upload your data and start.
           </motion.p>
         </motion.div>
 
         {/* ── Right: transcript panel ── */}
-        <div className="hidden lg:block">
+        <div className="hidden lg:flex" style={{ justifyContent: 'center', alignItems: 'center' }}>
           <TranscriptPanel
             onPlay={handlePlay}
             onReset={handleReset}

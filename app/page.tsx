@@ -50,7 +50,7 @@ const COSMOS: React.CSSProperties = { fontFamily: 'var(--font-instrument-sans), 
 const H2: React.CSSProperties = {
   ...COSMOS, fontWeight: 400, color: '#1A2744',
   lineHeight: 1.08, letterSpacing: '-0.03em',
-  fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
+  fontSize: 'clamp(2rem, 3.5vw, 2.875rem)',
 }
 
 const LABEL: React.CSSProperties = {
@@ -167,23 +167,23 @@ function StatStrip() {
               flex: 1,
               display: 'flex',
               alignItems: 'center',
-              gap: '0.75rem',
-              padding: '1.375rem 1.75rem',
+              gap: '1rem',
+              padding: '2rem 2.25rem',
               borderLeft: i > 0 ? '1px solid rgba(26,39,68,0.07)' : 'none',
             }}
           >
             <div style={{
-              width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
+              width: '48px', height: '48px', borderRadius: '12px', flexShrink: 0,
               backgroundColor: 'rgba(201,168,108,0.12)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
-              <Icon size={15} style={{ color: '#C9A86C' }} />
+              <Icon size={20} style={{ color: '#C9A86C' }} />
             </div>
             <div>
-              <div style={{ ...COSMOS, fontSize: '1.125rem', fontWeight: 500, color: '#1A2744', lineHeight: 1, letterSpacing: '-0.02em', marginBottom: '0.25rem' }}>
+              <div style={{ ...COSMOS, fontSize: '1.75rem', fontWeight: 500, color: '#1A2744', lineHeight: 1, letterSpacing: '-0.03em', marginBottom: '0.375rem' }}>
                 {value}
               </div>
-              <div style={{ ...COSMOS, fontSize: '12px', fontWeight: 400, color: '#7A8AA6', lineHeight: 1.3 }}>
+              <div style={{ ...COSMOS, fontSize: '13px', fontWeight: 400, color: '#7A8AA6', lineHeight: 1.3 }}>
                 {label}
               </div>
             </div>
@@ -311,7 +311,7 @@ function Problem() {
 
                   <h3 style={{
                     ...COSMOS,
-                    fontSize: '1rem',
+                    fontSize: '1.25rem',
                     fontWeight: 600,
                     color: '#1A2744',
                     lineHeight: 1.3,
@@ -321,10 +321,8 @@ function Problem() {
                   </h3>
 
                   <p style={{
-                    ...COSMOS,
-                    fontSize: '14px',
+                    ...BODY,
                     lineHeight: 1.65,
-                    color: '#374766',
                   }}>
                     {card.body}
                   </p>
@@ -531,7 +529,6 @@ function HowItWorks() {
                   }}
                   style={{
                     display: 'flex',
-                    gap: '1rem',
                     padding: '1.125rem 1rem 1.125rem 1.25rem',
                     borderLeft: `2px solid ${isActive ? '#1A2744' : 'transparent'}`,
                     borderRadius: '0 12px 12px 0',
@@ -541,30 +538,30 @@ function HowItWorks() {
                     marginBottom: '4px',
                   }}
                 >
-                  {/* Icon */}
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0, marginTop: '1px',
-                    backgroundColor: isActive ? '#1A2744' : 'rgba(26,39,68,0.06)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    transition: 'background 0.25s',
-                  }}>
-                    <Icon size={16} style={{ color: isActive ? '#FFFFFF' : '#7A8AA6' }} />
-                  </div>
-
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{
-                      ...COSMOS,
-                      fontSize: '0.9375rem',
-                      fontWeight: isActive ? 600 : 400,
-                      color: isActive ? '#1A2744' : '#7A8AA6',
-                      lineHeight: 1.35,
-                      marginBottom: isActive ? '0.5rem' : 0,
-                      transition: 'color 0.2s, font-weight 0.2s',
-                    }}>
-                      {step.title}
+                    {/* Icon + title row — always centered together */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                      <div style={{
+                        width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0,
+                        backgroundColor: isActive ? '#1A2744' : 'rgba(26,39,68,0.06)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                        transition: 'background 0.25s',
+                      }}>
+                        <Icon size={16} style={{ color: isActive ? '#FFFFFF' : '#7A8AA6' }} />
+                      </div>
+                      <div style={{
+                        ...COSMOS,
+                        fontSize: '1.125rem',
+                        fontWeight: isActive ? 600 : 400,
+                        color: isActive ? '#1A2744' : '#7A8AA6',
+                        lineHeight: 1.35,
+                        transition: 'color 0.2s, font-weight 0.2s',
+                      }}>
+                        {step.title}
+                      </div>
                     </div>
                     {isActive && (
-                      <p style={{ ...BODY, fontSize: '13.5px', lineHeight: 1.65, margin: 0 }}>{step.body}</p>
+                      <p style={{ ...BODY, lineHeight: 1.65, margin: '0.625rem 0 0 52px' }}>{step.body}</p>
                     )}
                   </div>
                 </div>
@@ -625,10 +622,10 @@ function Capabilities() {
           <Icon size={18} style={{ color: 'rgba(255,255,255,0.85)' }} />
         </div>
         <div>
-          <h3 style={{ ...COSMOS, fontWeight: 600, fontSize: '0.9375rem', color: '#FFFFFF', lineHeight: 1.3, marginBottom: '0.375rem', letterSpacing: '-0.02em' }}>
+          <h3 style={{ ...COSMOS, fontWeight: 600, fontSize: '1.25rem', color: '#FFFFFF', lineHeight: 1.3, marginBottom: '0.375rem', letterSpacing: '-0.02em' }}>
             {cap.title}
           </h3>
-          <p style={{ ...COSMOS, fontSize: '13px', color: 'rgba(255,255,255,0.48)', lineHeight: 1.6 }}>
+          <p style={{ ...COSMOS, fontSize: '1rem', color: 'rgba(255,255,255,0.48)', lineHeight: 1.6 }}>
             {cap.body}
           </p>
         </div>
@@ -666,12 +663,12 @@ function Capabilities() {
                 <div className="ring-rotate" style={{
                   position: 'absolute', inset: 0,
                   borderRadius: '50%',
-                  border: '1px solid rgba(255,255,255,0.07)',
+                  border: '1px solid rgba(255,255,255,0.18)',
                 }}>
                   {[0,45,90,135,180,225,270,315].map(deg => (
                     <div key={deg} style={{
-                      position: 'absolute', width: '6px', height: '1px',
-                      backgroundColor: 'rgba(255,255,255,0.12)',
+                      position: 'absolute', width: '8px', height: '1.5px',
+                      backgroundColor: 'rgba(255,255,255,0.30)',
                       left: '50%', top: '50%',
                       transform: `rotate(${deg}deg) translateX(136px)`,
                     }} />
@@ -682,7 +679,7 @@ function Capabilities() {
                 <div className="ring-rotate-mid" style={{
                   position: 'absolute',
                   width: '210px', height: '210px', borderRadius: '50%',
-                  border: '1px solid rgba(255,255,255,0.10)',
+                  border: '1px solid rgba(255,255,255,0.22)',
                 }} />
 
                 {/* Inner glow + mic — completely static */}
@@ -1076,7 +1073,7 @@ function FAQ() {
               <span style={{ color: '#C9A86C' }}>answered honestly.</span>
             </h2>
             <p style={{ ...BODY, marginBottom: '1.75rem', maxWidth: '26rem' }}>
-              Everything you need to know about realcx.ai, from setup to scale. Can't find what you're looking for? Talk to our team.
+              Everything you need to know about realcx.ai, from setup to scale. Can&apos;t find what you&apos;re looking for? Talk to our team.
             </p>
           </RevealDiv>
 
@@ -1091,7 +1088,7 @@ function FAQ() {
                   onClick={() => setOpenIdx(openIdx === i ? null : i)}
                   style={{ ...COSMOS, width: '100%', background: 'none', border: 'none', padding: '1.375rem 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', textAlign: 'left', gap: '1.5rem', minHeight: '44px' }}
                 >
-                  <span style={{ ...COSMOS, fontSize: '1rem', fontWeight: openIdx === i ? 600 : 400, color: '#1A2744', lineHeight: 1.4 }}>
+                  <span style={{ ...COSMOS, fontSize: '1.125rem', fontWeight: openIdx === i ? 600 : 400, color: '#1A2744', lineHeight: 1.4 }}>
                     {item.q}
                   </span>
                   <span style={{
@@ -1117,7 +1114,7 @@ function FAQ() {
                       transition={{ duration: 0.26, ease: [0.25, 1, 0.5, 1] }}
                       style={{ overflow: 'hidden' }}
                     >
-                      <p style={{ ...BODY, fontSize: '14px', lineHeight: 1.75, paddingBottom: '1.375rem' }}>{item.a}</p>
+                      <p style={{ ...BODY, lineHeight: 1.75, paddingBottom: '1.375rem' }}>{item.a}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -1325,7 +1322,7 @@ function Footer() {
             {/* Brand info */}
             <div>
               <span style={{ ...COSMOS, fontWeight: 700, color: '#FFFFFF', fontSize: '1rem', letterSpacing: '-0.04em', display: 'block', marginBottom: '1rem' }}>realcx.ai</span>
-              <p style={{ ...COSMOS, fontSize: '13px', color: 'rgba(255,255,255,0.68)', lineHeight: 1.7 }}>
+              <p style={{ ...COSMOS, fontSize: '1rem', color: 'rgba(255,255,255,0.68)', lineHeight: 1.7 }}>
                 AI voice agents built for real estate and proptech teams. Qualify leads. Book site visits. Never miss a conversation, at any hour, at any scale.
               </p>
             </div>
