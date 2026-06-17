@@ -377,25 +377,25 @@ function HeroSection({ ready }: { ready: boolean }) {
 
   const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3)
 
+  const vh = () => (typeof window !== 'undefined' ? window.innerHeight : 800)
+
   const headingOp = useTransform(scrollY, (v: number) => {
-    const vh = window.innerHeight
-    const s = vh * 0.06, e = vh * 0.22
+    const s = vh() * 0.06, e = vh() * 0.22
     return Math.max(0, Math.min(1, 1 - (v - s) / (e - s)))
   })
   const headingY = useTransform(scrollY, (v: number) => {
-    const vh = window.innerHeight
-    const s = vh * 0.06, e = vh * 0.22
+    const s = vh() * 0.06, e = vh() * 0.22
     return -32 * Math.max(0, Math.min(1, (v - s) / (e - s)))
   })
   const hintOp = useTransform(scrollY, (v: number) =>
-    Math.max(0, 1 - v / (window.innerHeight * 0.08))
+    Math.max(0, 1 - v / (vh() * 0.08))
   )
   const phoneY = useTransform(scrollY, (v: number) => {
-    const p = easeOutCubic(Math.max(0, Math.min(1, v / (window.innerHeight * 0.92))))
+    const p = easeOutCubic(Math.max(0, Math.min(1, v / (vh() * 0.92))))
     return `${68 * (1 - p)}vh`
   })
   const phoneScale = useTransform(scrollY, (v: number) => {
-    const p = easeOutCubic(Math.max(0, Math.min(1, v / (window.innerHeight * 0.92))))
+    const p = easeOutCubic(Math.max(0, Math.min(1, v / (vh() * 0.92))))
     return 0.62 + 0.38 * p
   })
 
@@ -787,7 +787,7 @@ function VoiceSection() {
           Conversations that feel real.
         </h2>
         <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 72px', maxWidth: 560 }}>
-          Leads ask questions. They interrupt. They go off-script. Priya handles it, and most leads never realise they're not talking to a person.
+          Leads ask questions. They interrupt. They go off-script. Priya handles it, and most leads never realise they&apos;re not talking to a person.
         </p>
 
         {/* Two-column body */}
