@@ -1,87 +1,53 @@
 @import "tailwindcss";
 
-/* Instrument Sans is loaded via next/font/google in layout.tsx as --font-instrument-sans */
+/* Inter is loaded via next/font/google in layout.tsx as --font-inter */
 
-/* ─── Cosmos design tokens ───────────────────────────────────────────────────── */
+/* ─── Hyer Aviation design tokens ───────────────────────────────────────────── */
 
 :root {
-  /* Colors — Surfaces */
-  --color-warm-cream:    #FFFFFF;
-  --color-ivory:         #FFFFFF;
-  --color-parchment:     #E8DFCA;
-
-  /* Colors — Typography */
-  --color-charcoal:      #1A2744;
-  --color-warm-walnut:   #374766;
-  --color-dusty-stone:   #7A8AA6;
-
-  /* Colors — Accent */
-  --color-terracotta:    #C9A86C;
-  --color-tan:           #C9A86C;
-  --color-deep-taupe:    #1A2744;
-
-  /* Borders */
-  --color-border:        rgba(26, 39, 68, 0.12);
-  --color-border-subtle: rgba(26, 39, 68, 0.06);
+  /* Colors */
+  --color-obsidian-ink:     #000d10;
+  --color-copper-clay:      #bc7155;
+  --color-marble-white:     #ffffff;
+  --color-dusk-blue-black:  #0f0f1c;
+  --color-midnight-slate:   #151623;
+  --color-ash-gray:         #8e8e95;
+  --color-bone:             #d5d3d4;
 
   /* Font */
-  --font-cosmos: var(--font-instrument-sans), "Instrument Sans", sans-serif;
-  --font-mono:   'Berkeley Mono', 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'HelveticaNowDisplay', var(--font-inter), 'Neue Haas Grotesk Display', ui-sans-serif, system-ui, sans-serif;
+
+  /* Typography scale */
+  --text-caption:    17px;
+  --leading-caption: 1.61;
+  --text-body:       20px;
+  --leading-body:    1.61;
+  --text-heading-sm: 30px;
+  --leading-heading: 1.1;
+  --text-heading-lg: 52px;
+  --text-display:    63px;
+  --leading-display: 1;
+
+  /* Spacing */
+  --spacing-unit:   4px;
+  --section-gap:    68px;
+  --element-gap:    23px;
+  --card-padding:   22px;
+
+  /* Border radius */
+  --radius-cards:   0px;
+  --radius-inputs:  0px;
+  --radius-buttons: 1000px;
+  --radius-tags:    1000px;
+  --radius-pill:    1000px;
 
   /* Layout */
-  --section-px:       clamp(1rem, 2.5vw, 2.5rem);
-  --max-w:            88rem;
-  --max-w-narrow:     52rem;
-  --max-w-text:       42rem;
-  --section-gap:      80px;
-  --card-padding:     16px;
-  --element-gap:      24px;
+  --page-max-width: 1200px;
+  --section-px:     clamp(1.5rem, 3vw, 3rem);
 
-  /* Radius */
-  --radius-card:  16px;
-  --radius-input: 16px;
-  --radius-btn:   16px;
-  --radius-tile:  12px;
-  --radius-pill:  9999px;
-
-  /* Legacy aliases */
-  --c-bg:          var(--color-warm-cream);
-  --c-ink:         var(--color-charcoal);
-  --c-ink-2:       var(--color-ivory);
-  --c-ink-border:  var(--color-border);
-  --c-ink-text:    var(--color-charcoal);
-  --c-ink-muted:   var(--color-warm-walnut);
-  --c-ink-subtle:  var(--color-dusty-stone);
-  --c-accent:      var(--color-charcoal);
-  --c-accent-dark: #153315;
-  --r-sm:  var(--radius-card);
-  --r-md:  var(--radius-card);
-  --r-lg:  var(--radius-card);
-  --r-full:var(--radius-pill);
-}
-
-/* ─── Skip link ──────────────────────────────────────────────────────────────── */
-
-.skip-link {
-  position: absolute;
-  top: -3rem;
-  left: 1rem;
-  padding: 0.625rem 1.25rem;
-  background-color: #1A2744;
-  color: #FFFFFF;
-  font-family: var(--font-cosmos);
-  font-size: 14px;
-  font-weight: 600;
-  border-radius: 0 0 8px 8px;
-  z-index: 9999;
-  text-decoration: none;
-  transition: top 0.2s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.skip-link:focus {
-  top: 0;
-  outline: 2px solid #C9A86C;
-  outline-offset: 2px;
+  /* Ease tokens */
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ─── Reset ──────────────────────────────────────────────────────────────────── */
@@ -99,9 +65,9 @@ html {
 }
 
 body {
-  background: var(--color-warm-cream);
-  color: var(--color-charcoal);
-  font-family: var(--font-cosmos);
+  background: var(--color-marble-white);
+  color: var(--color-obsidian-ink);
+  font-family: var(--font-display);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -112,84 +78,42 @@ a {
   color: inherit;
 }
 
-/* ─── Focus indicators ───────────────────────────────────────────────────────── */
+/* ─── Focus ──────────────────────────────────────────────────────────────────── */
 
 :focus-visible {
-  outline: 2px solid #C9A86C;
+  outline: 2px solid var(--color-copper-clay);
   outline-offset: 3px;
-  border-radius: 4px;
 }
 
-/* Suppress default outline only when focus-visible is supported */
 :focus:not(:focus-visible) {
   outline: none;
 }
 
-/* ─── Responsive two-column grids ────────────────────────────────────────────── */
+/* ─── Skip link ──────────────────────────────────────────────────────────────── */
 
-.rr-two-col-grid {
-  display: grid;
+.skip-link {
+  position: absolute;
+  top: -3rem;
+  left: 1rem;
+  padding: 0.625rem 1.25rem;
+  background-color: var(--color-obsidian-ink);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  border-radius: 0 0 0 0;
+  z-index: 9999;
+  text-decoration: none;
+  transition: top 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.rr-capabilities-grid {
-  display: grid;
+.skip-link:focus {
+  top: 0;
+  outline: 2px solid var(--color-copper-clay);
+  outline-offset: 2px;
 }
 
-.rr-faq-grid {
-  display: grid;
-}
-
-.rr-footer-grid {
-  display: grid;
-}
-
-@media (max-width: 768px) {
-  .rr-two-col-grid {
-    grid-template-columns: 1fr !important;
-    gap: 2.5rem !important;
-  }
-
-  .rr-faq-grid {
-    grid-template-columns: 1fr !important;
-    gap: 2.5rem !important;
-  }
-
-  .rr-capabilities-grid {
-    grid-template-columns: 1fr !important;
-    gap: 2.5rem !important;
-  }
-
-  .rr-footer-grid {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 2rem !important;
-  }
-
-  .rr-stat-strip-inner {
-    flex-wrap: wrap;
-  }
-
-  .rr-stat-strip-inner > div {
-    flex: 1 1 45% !important;
-    border-left: none !important;
-    border-top: 1px solid rgba(26,39,68,0.07);
-  }
-
-  .rr-stat-strip-inner > div:nth-child(-n+2) {
-    border-top: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .rr-footer-grid {
-    grid-template-columns: 1fr !important;
-  }
-
-  .rr-capabilities-grid .rr-capabilities-center {
-    display: none;
-  }
-}
-
-/* ─── Nav — floating pill ─────────────────────────────────────────────────────── */
+/* ─── Nav ────────────────────────────────────────────────────────────────────── */
 
 .rr-nav {
   position: fixed;
@@ -198,131 +122,7 @@ a {
   right: 0;
   width: 100%;
   z-index: 50;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px) saturate(1.2);
-  -webkit-backdrop-filter: blur(20px) saturate(1.2);
-  border-bottom: 1px solid rgba(26, 39, 68, 0.08);
 }
-
-.rr-nav-inner {
-  max-width: var(--max-w);
-  margin-inline: auto;
-  padding-inline: var(--section-px);
-  height: 3.75rem;
-  display: flex;
-  align-items: center;
-  position: relative;
-}
-
-/* ─── Sections ───────────────────────────────────────────────────────────────── */
-
-.rr-section {
-  padding-block: 5rem;
-}
-
-.rr-container {
-  max-width: var(--max-w);
-  margin-inline: auto;
-  padding-inline: var(--section-px);
-}
-
-.rr-container-narrow {
-  max-width: var(--max-w-narrow);
-  margin-inline: auto;
-  padding-inline: var(--section-px);
-}
-
-/* ─── Grids ──────────────────────────────────────────────────────────────────── */
-
-/* Problem cards 3-col */
-.rr-problem-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.25rem;
-}
-
-.rr-testimonials-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-}
-
-/* ─── Responsive ─────────────────────────────────────────────────────────────── */
-
-@media (max-width: 768px) {
-  .rr-section { padding-block: 3rem; }
-
-  .rr-problem-grid { grid-template-columns: 1fr; gap: 1rem; }
-}
-
-@media (max-width: 1024px) {
-  .rr-problem-grid { grid-template-columns: 1fr; }
-}
-
-@media (max-width: 900px) {
-  .rr-testimonials-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 640px) {
-  .rr-testimonials-grid { grid-template-columns: 1fr; }
-}
-
-/* ─── Easing tokens ──────────────────────────────────────────────────────────── */
-
-:root {
-  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-  --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* ─── Pulse (used in demo chat) ──────────────────────────────────────────────── */
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.35; }
-}
-
-/* ─── Ambient ring rotation (Capabilities) ───────────────────────────────────── */
-
-@keyframes slow-rotate {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes slow-rotate-reverse {
-  to { transform: rotate(-360deg); }
-}
-
-.ring-rotate {
-  animation: slow-rotate 72s linear infinite;
-}
-
-.ring-rotate-mid {
-  animation: slow-rotate-reverse 48s linear infinite;
-}
-
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-
-@keyframes wave-bar {
-  from { transform: scaleY(0.4); }
-  to   { transform: scaleY(1); }
-}
-
-/* ─── Stat strip staggered entrance ─────────────────────────────────────────── */
-
-@keyframes stat-in {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-.rr-stat-strip-inner > div {
-  animation: stat-in 0.55s cubic-bezier(0.25, 1, 0.5, 1) both;
-}
-.rr-stat-strip-inner > div:nth-child(1) { animation-delay: 0.05s; }
-.rr-stat-strip-inner > div:nth-child(2) { animation-delay: 0.15s; }
-.rr-stat-strip-inner > div:nth-child(3) { animation-delay: 0.25s; }
-.rr-stat-strip-inner > div:nth-child(4) { animation-delay: 0.35s; }
 
 /* ─── Integration tile hover ─────────────────────────────────────────────────── */
 
@@ -331,9 +131,33 @@ a {
               transform    0.22s cubic-bezier(0.25, 1, 0.5, 1);
 }
 .rr-integration-tile:hover {
-  border-color: rgba(26, 39, 68, 0.20) !important;
+  border-color: rgba(0, 13, 16, 0.3) !important;
   transform: translateY(-2px);
 }
+
+/* ─── Chat scroll ─────────────────────────────────────────────────────────────── */
+
+.chat-scroll::-webkit-scrollbar { display: none; }
+
+/* ─── Animations ─────────────────────────────────────────────────────────────── */
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.3; transform: scale(0.7); }
+}
+
+@keyframes integration-scroll-left {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes integration-scroll-right {
+  0%   { transform: translateX(-50%); }
+  100% { transform: translateX(0); }
+}
+
+.integration-scroll-left  { animation: integration-scroll-left  30s linear infinite; }
+.integration-scroll-right { animation: integration-scroll-right 30s linear infinite; }
 
 /* ─── Prefers reduced motion ─────────────────────────────────────────────────── */
 
@@ -345,52 +169,16 @@ a {
   }
 }
 
-/* ─── Form utilities ─────────────────────────────────────────────────────────── */
+/* ─── Luma spin ──────────────────────────────────────────────────────────────── */
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-@media (max-width: 560px) {
-  .form-row { grid-template-columns: 1fr; }
-}
-
-/* ─── Footer offices grid ────────────────────────────────────────────────── */
-
-.rr-offices-grid {
-  display: grid;
-}
-
-@media (max-width: 768px) {
-  .rr-offices-grid {
-    grid-template-columns: 1fr 1fr !important;
-    gap: 1.5rem !important;
-  }
-}
-
-@media (max-width: 480px) {
-  .rr-offices-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-/* ─── Sticky overrides on mobile ─────────────────────────────────────────── */
-
-@media (max-width: 768px) {
-  .rr-sticky-preview,
-  .rr-sticky-heading {
-    position: static !important;
-    top: auto !important;
-  }
-}
-
-/* ─── Capabilities: left-align feature items when grid collapses ─────────── */
-
-@media (max-width: 768px) {
-  .rr-cap-feature-item {
-    align-items: flex-start !important;
-    text-align: left !important;
-  }
+@keyframes loaderAnim {
+  0%    { inset: 0 35px 35px 0; }
+  12.5% { inset: 0 35px 0 0; }
+  25%   { inset: 35px 35px 0 0; }
+  37.5% { inset: 35px 0 0 0; }
+  50%   { inset: 35px 0 0 35px; }
+  62.5% { inset: 0 0 0 35px; }
+  75%   { inset: 0 0 35px 35px; }
+  87.5% { inset: 0 0 35px 0; }
+  100%  { inset: 0 35px 35px 0; }
 }

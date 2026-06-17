@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
-import { Instrument_Sans } from 'next/font/google'
+import { Inter } from 'next/font/google'
 import './globals.css'
 
-const instrumentSans = Instrument_Sans({
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-instrument-sans',
+  variable: '--font-inter',
   display: 'swap',
+  weight: ['400', '700'],
 })
 
 export const metadata: Metadata = {
@@ -27,8 +28,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={instrumentSans.variable}>
-      <body style={{ fontFamily: 'var(--font-instrument-sans), "Instrument Sans", sans-serif' }}>
+    <html lang="en" className={inter.variable}>
+      <body style={{ fontFamily: 'HelveticaNowDisplay, var(--font-inter), ui-sans-serif, system-ui, sans-serif' }}>
         <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
       </body>
