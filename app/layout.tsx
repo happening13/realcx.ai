@@ -14,6 +14,11 @@ export const metadata: Metadata = {
   description:
     'AI voice agents that call, qualify, and capture every lead in under 60 seconds. Full conversations in Hindi, English, and regional languages. Seamless CRM sync. Built for real estate teams.',
   keywords: ['AI voice agent', 'real estate sales', 'lead qualification', 'proptech', 'sales automation', 'CRM integration', 'India real estate'],
+  icons: {
+    icon: '/Fevicon.png',
+    shortcut: '/Fevicon.png',
+    apple: '/Fevicon.png',
+  },
   openGraph: {
     title: 'realcx.ai – AI Voice Agent for Real Estate Sales',
     description: 'Call, qualify, and capture every lead in under 60 seconds. Built for real estate teams across India.',
