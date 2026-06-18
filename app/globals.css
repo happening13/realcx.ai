@@ -13,6 +13,7 @@
   --color-midnight-slate:   #151623;
   --color-ash-gray:         #8e8e95;
   --color-bone:             #d5d3d4;
+  --color-signal-green:     #22C55E;
 
   /* Font */
   --font-display: 'HelveticaNowDisplay', var(--font-inter), 'Neue Haas Grotesk Display', ui-sans-serif, system-ui, sans-serif;
@@ -181,4 +182,190 @@ a {
   75%   { inset: 0 0 35px 35px; }
   87.5% { inset: 0 0 35px 0; }
   100%  { inset: 0 35px 35px 0; }
+}
+
+/* ─── Responsive layout system ───────────────────────────────────────────────
+   Strategy: className hooks on grid containers + !important overrides at
+   breakpoints. !important is justified here — the only valid use is to beat
+   React inline styles from a media query. Never use !important elsewhere.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* ── Section rhythm ─────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  /* Halve vertical section padding; tighten horizontal */
+  main > section,
+  main > div > section {
+    padding-top:    64px !important;
+    padding-bottom: 64px !important;
+    padding-left:   1.25rem !important;
+    padding-right:  1.25rem !important;
+  }
+}
+
+/* ── Navigation ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-nav-links { display: none !important; }
+}
+
+/* ── 5-column → 3-column → 2-column ────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-grid-5 { grid-template-columns: 1fr 1fr 1fr !important; }
+}
+@media (max-width: 479px) {
+  .rr-grid-5 { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* ── 4-column → 2-column → 1-column ────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-grid-4 { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 767px) {
+  .rr-grid-4 { grid-template-columns: 1fr !important; }
+}
+
+/* ── 3-column → 2-column → 1-column ────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-grid-3 { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 479px) {
+  .rr-grid-3 { grid-template-columns: 1fr !important; }
+}
+
+/* ── 2-column → 1-column ────────────────────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-grid-2 { grid-template-columns: 1fr !important; }
+}
+
+/* ── Bento: 2fr 3fr editorial + cards ──────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-bento-cols { grid-template-columns: 1fr !important; gap: 48px !important; }
+}
+
+/* ── AI Agent: 1.1fr 0.9fr chat + viz ───────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-agent-cols { grid-template-columns: 1fr !important; }
+}
+
+/* ── ROI: 1fr 1.6fr editorial + comparison card ─────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-roi-cols { grid-template-columns: 1fr !important; gap: 48px !important; }
+}
+
+/* ── How It Works: 1fr 2fr steps + mockup ──────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-hiw-cols { grid-template-columns: 1fr !important; gap: 48px !important; }
+}
+
+/* ── Market: 1.25fr 1fr 1fr 1fr → 2×2 → stacked ────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-market-cols {
+    grid-template-columns: 1fr 1fr !important;
+    min-height: auto !important;
+  }
+}
+@media (max-width: 767px) {
+  .rr-market-cols {
+    grid-template-columns: 1fr !important;
+    min-height: auto !important;
+  }
+  /* Give each city image panel a reasonable fixed height when stacked */
+  .rr-market-city { min-height: 45vh !important; }
+}
+
+/* ── Comparison strip: 1fr 64px 1fr → stacked ──────────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-compare-strip {
+    grid-template-columns: 1fr !important;
+  }
+  /* Arrow divider becomes a horizontal separator — hide the vertical lines */
+  .rr-compare-arrow { display: none !important; }
+}
+
+/* ── Footer: 2fr 1fr 1fr 1fr → 2×2 → stacked ───────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-footer-cols { grid-template-columns: 1fr 1fr !important; }
+}
+@media (max-width: 479px) {
+  .rr-footer-cols { grid-template-columns: 1fr !important; }
+}
+
+/* ── Statement section CTA row → stacked on mobile ─────────────────────── */
+
+@media (max-width: 639px) {
+  .rr-cta-row {
+    flex-direction: column !important;
+    width: 100%;
+  }
+  .rr-cta-row > a {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+  }
+}
+
+/* ── Punchline / scrub: headline + CTA → stacked ───────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-punchline {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 28px !important;
+  }
+}
+
+/* ── Story ambient widgets: desktop only ────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-story-ambient { display: none !important; }
+}
+
+/* ── GSAP story: beat 1fr 1fr → stacked ────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-story-beat {
+    grid-template-columns: 1fr !important;
+    gap: 32px !important;
+  }
+  .rr-story-wrap {
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+  }
+}
+
+/* ── Voice: 1.1fr 1fr player + features → stacked ──────────────────────── */
+
+@media (max-width: 1023px) {
+  .rr-voice-cols { grid-template-columns: 1fr !important; gap: 56px !important; }
+}
+
+/* ── Tablet: hero phone hide on small tablet ────────────────────────────── */
+
+@media (max-width: 767px) {
+  .rr-hero-phone { display: none !important; }
+  .rr-hero-track { display: none !important; }
+}
+
+/* ── Story waveform bars ─────────────────────────────────────────────────── */
+
+@keyframes story-wave {
+  0%, 100% { transform: scaleY(0.15); }
+  50%       { transform: scaleY(1); }
+}
+
+.story-wave-bar {
+  transform-origin: bottom;
+  animation: story-wave 0.7s ease-in-out infinite alternate;
 }
