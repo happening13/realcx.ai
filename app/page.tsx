@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useRef, useState, useEffect } from 'react'
+import { useRef, useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform, useInView } from 'framer-motion'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
@@ -12,7 +12,6 @@ import { AIAgentViz } from '@/components/ui/ai-agent-viz'
 import { StorySection, PunchlineScrub } from '@/components/ui/gsap-story'
 
 const VoiceSectionLazy      = dynamic(() => import('@/components/sections/voice-section'))
-const HowItWorksSectionLazy = dynamic(() => import('@/components/sections/how-it-works-section'))
 const PricingSectionLazy    = dynamic(() => import('@/components/sections/pricing-section'))
 const FAQSectionLazy        = dynamic(() => import('@/components/sections/faq-section'))
 
@@ -51,7 +50,6 @@ function Loader() {
 // ─── Navbar ───────────────────────────────────────────────────────────────────
 
 const NAV_LINKS = [
-  { label: 'How it works', href: '#how-it-works' },
   { label: 'Features',     href: '#features'     },
   { label: 'Pricing',      href: '#pricing'       },
   { label: 'FAQ',          href: '#faq'           },
@@ -116,228 +114,311 @@ function Nav() {
 
 // ─── Phone ────────────────────────────────────────────────────────────────────
 
-const CHAT_SCRIPT: { role: 'AI' | 'LEAD'; text: string; note?: number; audioSrc?: string }[] = [
-  { role: 'AI',   text: 'Hi, this is Priya calling from RealCX. Am I speaking with Rahul?',  note: 1, audioSrc: '/audio/Priya audio 1 hero.mp3' },
+const CHAT_SCRIPT: { role: 'AI' | 'LEAD'; text: string }[] = [
+  { role: 'AI',   text: 'Hi, this is Priya calling from RealCX. Am I speaking with Rahul?' },
   { role: 'LEAD', text: 'Yes, this is Rahul speaking.' },
-  { role: 'AI',   text: 'Hi Rahul! You recently enquired about a 3BHK apartment in Pune. Is this a good time to talk?', note: 2, audioSrc: '/audio/Priya audio 2 hero.mp3' },
+  { role: 'AI',   text: 'Hi Rahul! You recently enquired about a 3BHK apartment in Whitefield, Bangalore. Is this a good time to talk?' },
   { role: 'LEAD', text: 'Yes, go ahead.' },
-  { role: 'AI',   text: 'Are you buying for self-use or as an investment?',                   note: 3, audioSrc: '/audio/Priya audio 3 hero.mp3' },
+  { role: 'AI',   text: 'Are you buying for self-use or as an investment?' },
   { role: 'LEAD', text: "Self-use. It's for my family." },
-  { role: 'AI',   text: "Got it. And roughly what's your budget range?",                      note: 4, audioSrc: '/audio/Priya audio 4 hero.mp3' },
+  { role: 'AI',   text: "Got it. And roughly what's your budget range?" },
   { role: 'LEAD', text: 'Somewhere between 80 and 90 lakhs.' },
-  { role: 'AI',   text: 'Perfect. We have two projects that match: Skyview Phase 2 and Emerald Heights. Both have ready possession. Can I book a site visit for you this weekend?', note: 5, audioSrc: '/audio/Priya audio 5 hero.mp3' },
+  { role: 'AI',   text: 'Perfect. We have two projects that match: Prestige Sunrise and Sobha Neopolis. Both are in Whitefield with ready possession. Can I book a site visit for you this weekend?' },
   { role: 'LEAD', text: 'Saturday works for me.' },
-  { role: 'AI',   text: "Done! Site visit confirmed for Saturday at 11 AM. You'll receive a confirmation SMS shortly. Anything else I can help with?", note: 6, audioSrc: '/audio/Priya audio 6 hero.mp3' },
-  { role: 'LEAD', text: "No, that's all. Thanks." },
-  { role: 'AI',   text: 'Thank you, Rahul. Our team will be there to receive you. Have a great day!', note: 7, audioSrc: '/audio/Priya audio 7 hero.mp3' },
+  { role: 'AI',   text: "Done! Site visit confirmed for Saturday at 11 AM. You'll receive a confirmation SMS shortly. Anything else I can help with?" },
+  { role: 'LEAD', text: "No, that's all. Thank you." },
+  { role: 'AI',   text: 'Thank you, Rahul. Our team will be there to receive you. Have a great day!' },
 ]
 
-const HERO_STAGES = [
-  { label: 'Lead Received',         dot: '#8e8e95' },
-  { label: 'AI Calling...',         dot: '#bc7155' },
-  { label: 'Buyer Qualified',       dot: '#22C55E' },
-  { label: 'Site Visit Scheduled',  dot: '#22C55E' },
-]
+// Cue points (seconds) for each line in the stitched multi-speaker audio
+const CHAT_CUES = [0.0, 3.4, 5.8, 12.0, 13.0, 15.5, 17.8, 20.1, 22.7, 30.9, 32.4, 39.4, 41.7]
 
-function Phone({ chatStep, playingNote, onToggleNote }: {
-  chatStep: number
-  playingNote: number | null
-  onToggleNote: (i: number) => void
+const HERO_WAVEFORM = Array.from({ length: 28 }, (_, i) => ({
+  h: 4 + Math.sin(i * 0.7) * 6 + ((i * 7 + 3) % 5) * 0.8,
+  scaleRange: 0.4 + ((i * 13 + 7) % 10) * 0.12,
+  dur: 0.3 + ((i * 11 + 2) % 7) * 0.043,
+}))
+
+function CallPlayer({ playing, onToggle, visibleMessages }: {
+  playing: boolean; onToggle: () => void; visibleMessages: number
 }) {
-  const chatRef = useRef<HTMLDivElement>(null)
+  const CALL_META = [
+    { label: 'Caller', value: '+91 98765 43210' },
+    { label: 'Time', value: '11:51 PM · Thu' },
+    { label: 'Duration', value: '3m 42s' },
+    { label: 'Outcome', value: 'Booked', accent: true },
+  ]
 
+  const transcriptRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight
-  }, [chatStep])
+    if (transcriptRef.current) transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight
+  }, [visibleMessages])
+
+  const hasMessages = visibleMessages > 0
 
   return (
-    <div style={{ position: 'relative', flexShrink: 0 }}>
-      {/* Side buttons */}
-      <div style={{ position: 'absolute', left: -3, top: 108, width: 3, height: 20, borderRadius: '2px 0 0 2px', background: 'linear-gradient(180deg,#4a4a4c,#2c2c2e)', zIndex: 0 }} />
-      <div style={{ position: 'absolute', left: -3, top: 142, width: 3, height: 34, borderRadius: '2px 0 0 2px', background: 'linear-gradient(180deg,#4a4a4c,#2c2c2e)', zIndex: 0 }} />
-      <div style={{ position: 'absolute', left: -3, top: 186, width: 3, height: 34, borderRadius: '2px 0 0 2px', background: 'linear-gradient(180deg,#4a4a4c,#2c2c2e)', zIndex: 0 }} />
-      <div style={{ position: 'absolute', right: -3, top: 162, width: 3, height: 54, borderRadius: '0 2px 2px 0', background: 'linear-gradient(180deg,#4a4a4c,#2c2c2e)', zIndex: 0 }} />
-
-      {/* Phone body */}
+    <div
+      className="rr-hero-phone"
+      style={{
+        width: '100%', maxWidth: 820,
+        backgroundColor: 'rgba(245,243,240,0.97)',
+        borderRadius: 16,
+        overflow: 'hidden',
+        boxShadow: '0 60px 120px rgba(0,0,0,0.45), 0 20px 50px rgba(0,0,0,0.3)',
+        border: '1px solid rgba(255,255,255,0.12)',
+      }}
+    >
+      {/* Top bar — waveform + tabs + play button */}
       <div style={{
-        width: 320, height: 690,
-        borderRadius: 54,
-        background: 'linear-gradient(160deg, #48484a 0%, #2c2c2e 40%, #1c1c1e 100%)',
-        border: '1.5px solid rgba(255,255,255,0.14)',
-        position: 'relative', overflow: 'hidden',
-        boxShadow: '0 70px 140px rgba(0,0,0,0.8), 0 24px 60px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.18), inset 0 0 0 1px rgba(255,255,255,0.06)',
-        zIndex: 1,
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '16px 24px',
+        borderBottom: '1px solid rgba(0,13,16,0.08)',
+        gap: 20,
       }}>
-        {/* Screen inset — dark theme */}
-        <div style={{
-          position: 'absolute', inset: 6, borderRadius: 48,
-          backgroundColor: '#000d10',
-          overflow: 'hidden', display: 'flex', flexDirection: 'column',
-        }}>
-          {/* Dynamic Island */}
-          <div style={{
-            position: 'absolute', top: 10, left: '50%', transform: 'translateX(-50%)',
-            width: 118, height: 34, borderRadius: 17,
-            backgroundColor: '#000', zIndex: 20,
-          }} />
-
-          {/* Status bar — white text for dark screen */}
-          <div style={{
-            height: 52, flexShrink: 0,
-            display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between',
-            padding: '0 20px 8px', position: 'relative', zIndex: 10,
-          }}>
-            <span style={{ fontFamily: F, fontSize: 14, fontWeight: 600, color: '#ffffff', letterSpacing: '-0.02em' }}>9:41</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <svg width="17" height="12" viewBox="0 0 17 12" fill="none">
-                <rect x="0" y="8" width="3" height="4" rx="0.8" fill="#fff"/>
-                <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.8" fill="#fff"/>
-                <rect x="9" y="3" width="3" height="9" rx="0.8" fill="#fff"/>
-                <rect x="13.5" y="0" width="3" height="12" rx="0.8" fill="#fff"/>
-              </svg>
-              <svg width="15" height="12" viewBox="0 0 15 12" fill="#fff">
-                <path d="M7.5 9a1.2 1.2 0 1 1 0 2.4A1.2 1.2 0 0 1 7.5 9z"/>
-                <path d="M3.9 5.9a5.1 5.1 0 0 1 7.2 0l1-1a6.6 6.6 0 0 0-9.2 0l1 1z" fillOpacity=".9"/>
-                <path d="M1.1 3.1a9.1 9.1 0 0 1 12.8 0l1-1A10.6 10.6 0 0 0 0 2.1l1.1 1z" fillOpacity=".8"/>
-              </svg>
-              <svg width="26" height="12" viewBox="0 0 26 12" fill="none">
-                <rect x=".5" y=".5" width="21" height="11" rx="3.2" stroke="#fff" strokeOpacity=".35"/>
-                <rect x="2" y="2" width="16" height="8" rx="2" fill="#fff"/>
-                <path d="M23 4.2v3.6A1.8 1.8 0 0 0 23 4.2z" fill="#fff" fillOpacity=".4"/>
-              </svg>
-            </div>
-          </div>
-
-          {/* Chat header */}
-          <div style={{
-            display: 'flex', alignItems: 'center',
-            padding: '10px 14px',
-            backgroundColor: '#0a0f12',
-            borderBottom: '1px solid rgba(255,255,255,0.07)',
-            gap: 10, flexShrink: 0,
-          }}>
-            <div style={{
-              width: 38, height: 38, borderRadius: '50%',
-              backgroundColor: '#bc7155',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-            }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="white">
-                <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.16 21 3 13.84 3 5a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.26.2 2.47.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
-              </svg>
-            </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: '#ffffff', lineHeight: 1.2 }}>Priya · RealCX Agent</div>
-              <div style={{ fontFamily: F, fontSize: 10, color: '#8e8e95', marginTop: 1 }}>Appointment Booking · Hindi / English</div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-              <motion.span
-                animate={{ opacity: [1, 0.3, 1] }}
-                transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#22C55E', display: 'block' }}
-              />
-              <span style={{ fontFamily: F, fontSize: 10, fontWeight: 700, color: '#22C55E' }}>LIVE</span>
-            </div>
-          </div>
-
-          {/* Chat area */}
-          <div ref={chatRef} className="chat-scroll" style={{
-            flex: 1,
-            backgroundColor: '#000d10',
-            padding: '12px 12px 8px',
-            display: 'flex', flexDirection: 'column', gap: 10,
-            overflowY: 'auto',
-            scrollbarWidth: 'none',
-          }}>
-            {chatStep === 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', flex: 1, gap: 8, opacity: 0.4 }}>
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bc7155" strokeWidth="1.5"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-                <span style={{ fontFamily: F, fontSize: 10, color: '#8e8e95', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Scroll to hear the call</span>
-              </div>
-            )}
-
-            {CHAT_SCRIPT.slice(0, chatStep).map((msg, i) => {
-              const isAI = msg.role === 'AI'
-              const isPlaying = playingNote === i
-              return (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, ease: [0.25, 1, 0.5, 1] }}
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: isAI ? 'flex-start' : 'flex-end' }}
-                >
-                  {/* Bubble */}
-                  <div style={{
-                    backgroundColor: isAI ? 'rgba(188,113,85,0.12)' : 'rgba(255,255,255,0.08)',
-                    border: `1px solid ${isAI ? 'rgba(188,113,85,0.22)' : 'rgba(255,255,255,0.1)'}`,
-                    borderRadius: isAI ? '12px 12px 12px 3px' : '12px 12px 3px 12px',
-                    padding: '8px 11px', maxWidth: '86%',
-                  }}>
-                    <p style={{ fontFamily: F, fontSize: 11.5, fontWeight: 400, color: isAI ? '#d5d3d4' : '#8e8e95', lineHeight: 1.5, margin: 0, wordBreak: 'break-word' }}>
-                      {msg.text}
-                    </p>
-
-                    {/* Numbered voice note button — AI messages only */}
-                    {isAI && msg.note && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); onToggleNote(i) }}
-                        aria-label={isPlaying ? `Pause audio clip ${msg.note}` : `Play audio clip ${msg.note}`}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 5,
-                          marginTop: 7,
-                          backgroundColor: isPlaying ? 'rgba(188,113,85,0.18)' : 'rgba(188,113,85,0.08)',
-                          border: `1px solid ${isPlaying ? 'rgba(188,113,85,0.5)' : 'rgba(188,113,85,0.25)'}`,
-                          borderRadius: 999,
-                          padding: '3px 9px 3px 7px',
-                          cursor: 'pointer',
-                          pointerEvents: 'auto',
-                          transition: 'background 0.2s, border-color 0.2s',
-                        }}
-                      >
-                        {/* Note number badge */}
-                        <span style={{
-                          fontFamily: F, fontSize: 8, fontWeight: 800,
-                          color: '#bc7155', letterSpacing: '0.03em',
-                          background: 'rgba(188,113,85,0.15)',
-                          borderRadius: '50%',
-                          width: 14, height: 14,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                        }}>
-                          {msg.note}
-                        </span>
-
-                        {/* Waveform when playing, play icon when idle */}
-                        {isPlaying ? (
-                          <div style={{ display: 'flex', gap: 1.5, alignItems: 'center', height: 10 }}>
-                            {[3, 5, 7, 5, 3].map((h, j) => (
-                              <motion.span key={j}
-                                animate={{ scaleY: [1, 2.2, 1] }}
-                                transition={{ duration: 0.38 + j * 0.06, repeat: Infinity, ease: 'easeInOut', delay: j * 0.07 }}
-                                style={{ display: 'block', width: 1.5, height: h, backgroundColor: '#bc7155', borderRadius: 1, transformOrigin: 'center' }}
-                              />
-                            ))}
-                          </div>
-                        ) : (
-                          <svg width="7" height="7" viewBox="0 0 10 10" fill="#bc7155">
-                            <polygon points="2,1 9,5 2,9"/>
-                          </svg>
-                        )}
-
-                        <span style={{ fontFamily: F, fontSize: 9, color: isPlaying ? '#bc7155' : 'rgba(188,113,85,0.7)', fontWeight: 600 }}>
-                          {isPlaying ? 'Playing…' : 'Priya'}
-                        </span>
-                      </button>
-                    )}
-                  </div>
-
-                  <span style={{ fontFamily: F, fontSize: 9.5, color: 'rgba(255,255,255,0.3)', marginTop: 3, ...(isAI ? { marginLeft: 3 } : { marginRight: 3 }) }}>
-                    {isAI ? 'Priya · AI Agent' : 'Rahul · Lead'}
-                  </span>
-                </motion.div>
-              )
-            })}
-          </div>
+        {/* Waveform viz */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0, height: 24 }}>
+          <motion.div
+            animate={{ opacity: playing ? 1 : 0.4 }}
+            style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: playing ? '#bc7155' : '#8e8e95', flexShrink: 0, marginRight: 4 }}
+          />
+          {HERO_WAVEFORM.map((bar, i) => (
+            <motion.div
+              key={i}
+              animate={playing ? { scaleY: [1, bar.scaleRange, 1] } : { scaleY: 1 }}
+              transition={playing ? { duration: bar.dur, repeat: Infinity, ease: 'easeInOut', delay: i * 0.02 } : {}}
+              style={{
+                width: 2, height: bar.h, borderRadius: 1,
+                backgroundColor: playing ? '#bc7155' : 'rgba(0,13,16,0.2)',
+                transformOrigin: 'center',
+                transition: 'background-color 0.3s',
+              }}
+            />
+          ))}
         </div>
+
+        {/* Tabs */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 1 }}>
+          <span style={{
+            fontFamily: F, fontSize: 13, fontWeight: 600, color: '#000d10',
+            backgroundColor: 'rgba(0,13,16,0.08)', padding: '6px 14px', borderRadius: 6,
+            whiteSpace: 'nowrap',
+          }}>
+            Buyer enquiry · 3BHK Whitefield
+          </span>
+          <span style={{
+            fontFamily: F, fontSize: 13, fontWeight: 400, color: '#8e8e95',
+            padding: '6px 14px', whiteSpace: 'nowrap',
+          }}>
+            Site visit booking
+          </span>
+        </div>
+
+        {/* Play call button */}
+        <button
+          onClick={onToggle}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 8,
+            fontFamily: F, fontSize: 14, fontWeight: 700, color: '#000d10',
+            backgroundColor: 'transparent',
+            border: '1.5px solid rgba(0,13,16,0.15)',
+            borderRadius: 1000, padding: '10px 22px 10px 18px',
+            cursor: 'pointer', flexShrink: 0,
+            transition: 'all 0.2s',
+          }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor = '#bc7155'; e.currentTarget.style.color = '#bc7155' }}
+          onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(0,13,16,0.15)'; e.currentTarget.style.color = '#000d10' }}
+        >
+          {playing ? (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+              <rect x="2" y="1" width="4" height="12" rx="1" />
+              <rect x="8" y="1" width="4" height="12" rx="1" />
+            </svg>
+          ) : (
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+              <polygon points="3,1 12,7 3,13" />
+            </svg>
+          )}
+          {playing ? 'Pause' : 'Play call'}
+        </button>
+      </div>
+
+      {/* Call metadata row */}
+      <div style={{
+        display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+        padding: '20px 24px',
+        borderBottom: '1px solid rgba(0,13,16,0.06)',
+      }}>
+        {CALL_META.map(m => (
+          <div key={m.label}>
+            <p style={{ fontFamily: 'monospace', fontSize: 10, fontWeight: 700, color: 'rgba(0,13,16,0.35)', letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 6px' }}>
+              {m.label}
+            </p>
+            <p style={{
+              fontFamily: F, fontSize: 15, fontWeight: 600,
+              color: m.accent ? '#bc7155' : '#000d10',
+              margin: 0, lineHeight: 1.3,
+              display: 'flex', alignItems: 'center', gap: 5,
+            }}>
+              {m.value}
+              {m.accent && (
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M3 7l2.5 2.5L11 4" stroke="#bc7155" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+                </svg>
+              )}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      {/* Main area — transcript or idle state */}
+      <div style={{ position: 'relative', minHeight: 320 }}>
+        <AnimatePresence mode="wait">
+          {!hasMessages ? (
+            <motion.div
+              key="idle"
+              initial={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+              style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                padding: '72px 24px 80px', gap: 20,
+              }}
+            >
+              <button
+                onClick={onToggle}
+                style={{
+                  width: 72, height: 72,
+                  borderRadius: '50%',
+                  backgroundColor: 'transparent',
+                  border: '1.5px solid rgba(0,13,16,0.15)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  cursor: 'pointer', transition: 'all 0.25s',
+                }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = '#bc7155'; e.currentTarget.style.backgroundColor = 'rgba(188,113,85,0.06)' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(0,13,16,0.15)'; e.currentTarget.style.backgroundColor = 'transparent' }}
+              >
+                <svg width="22" height="22" viewBox="0 0 22 22" fill="rgba(0,13,16,0.65)">
+                  <polygon points="7,3 19,11 7,19" />
+                </svg>
+              </button>
+              <p style={{
+                fontFamily: 'monospace', fontSize: 11, fontWeight: 600,
+                color: 'rgba(0,13,16,0.3)',
+                letterSpacing: '0.22em', textTransform: 'uppercase', margin: 0,
+              }}>
+                Hit play to hear a real conversation
+              </p>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="transcript"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.35 }}
+              style={{ display: 'flex', flexDirection: 'column', height: 320 }}
+            >
+              {/* Transcript scroll area */}
+              <div
+                ref={transcriptRef}
+                className="chat-scroll"
+                style={{
+                  flex: 1, overflowY: 'auto', scrollbarWidth: 'none',
+                  padding: '20px 24px', display: 'flex', flexDirection: 'column', gap: 6,
+                }}
+              >
+                {CHAT_SCRIPT.slice(0, visibleMessages).map((msg, i) => {
+                  const isAI = msg.role === 'AI'
+                  const isLast = i === visibleMessages - 1
+                  return (
+                    <motion.div
+                      key={i}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, ease: [0.25, 1, 0.5, 1] }}
+                      style={{
+                        display: 'flex', gap: 10, alignItems: 'flex-start',
+                        padding: '8px 0',
+                      }}
+                    >
+                      {/* Speaker label */}
+                      <span style={{
+                        fontFamily: F, fontSize: 11, fontWeight: 700,
+                        color: isAI ? '#bc7155' : 'rgba(0,13,16,0.35)',
+                        flexShrink: 0, width: 44, paddingTop: 1,
+                        textTransform: 'uppercase', letterSpacing: '0.04em',
+                      }}>
+                        {isAI ? 'Priya' : 'Lead'}
+                      </span>
+                      <span style={{
+                        fontFamily: F, fontSize: 14, lineHeight: 1.55,
+                        color: isAI ? '#000d10' : 'rgba(0,13,16,0.55)',
+                        fontWeight: isAI ? 500 : 400,
+                      }}>
+                        {msg.text}
+                        {isLast && playing && (
+                          <motion.span
+                            animate={{ opacity: [1, 0, 1] }}
+                            transition={{ duration: 0.9, repeat: Infinity }}
+                            style={{ display: 'inline-block', marginLeft: 2, width: 2, height: 14, backgroundColor: '#bc7155', verticalAlign: 'text-bottom', borderRadius: 1 }}
+                          />
+                        )}
+                      </span>
+                    </motion.div>
+                  )
+                })}
+              </div>
+
+              {/* Bottom control bar */}
+              <div style={{
+                padding: '12px 24px', borderTop: '1px solid rgba(0,13,16,0.06)',
+                display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                flexShrink: 0,
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {playing && (
+                    <motion.div
+                      animate={{ opacity: [1, 0.4, 1] }}
+                      transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                      style={{ display: 'flex', alignItems: 'center', gap: 1.5 }}
+                    >
+                      {[3, 5, 7, 5, 3].map((h, j) => (
+                        <motion.span key={j}
+                          animate={{ scaleY: [1, 2, 1] }}
+                          transition={{ duration: 0.35 + j * 0.05, repeat: Infinity, ease: 'easeInOut', delay: j * 0.06 }}
+                          style={{ display: 'block', width: 2, height: h, backgroundColor: '#bc7155', borderRadius: 1, transformOrigin: 'center' }}
+                        />
+                      ))}
+                    </motion.div>
+                  )}
+                  <span style={{ fontFamily: 'monospace', fontSize: 11, color: 'rgba(0,13,16,0.35)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                    {playing ? 'Live transcript · Priya AI Agent' : 'Paused'}
+                  </span>
+                </div>
+                <button
+                  onClick={onToggle}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: 6,
+                    fontFamily: F, fontSize: 12, fontWeight: 600, color: playing ? '#bc7155' : 'rgba(0,13,16,0.5)',
+                    background: 'none', border: 'none', cursor: 'pointer', padding: '4px 0',
+                    transition: 'color 0.2s',
+                  }}
+                >
+                  {playing ? (
+                    <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor">
+                      <rect x="2" y="1" width="4" height="12" rx="1" />
+                      <rect x="8" y="1" width="4" height="12" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg width="12" height="12" viewBox="0 0 14 14" fill="currentColor">
+                      <polygon points="3,1 12,7 3,13" />
+                    </svg>
+                  )}
+                  {playing ? 'Pause' : 'Resume'}
+                </button>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   )
@@ -347,45 +428,48 @@ function Phone({ chatStep, playingNote, onToggleNote }: {
 
 function HeroSection({ ready }: { ready: boolean }) {
   const { scrollY } = useScroll()
-  const [chatStep, setChatStep] = useState(0)
-  const [playingNote, setPlayingNote] = useState<number | null>(null)
-  const [phoneVisible, setPhoneVisible] = useState(false)
+  const [callPlaying, setCallPlaying] = useState(false)
+  const [visibleMessages, setVisibleMessages] = useState(0)
   const heroAudioRef = useRef<HTMLAudioElement | null>(null)
 
-  const heroStage = chatStep === 0 ? 0 : chatStep < 5 ? 1 : chatStep < 10 ? 2 : 3
-
-  useEffect(() => {
-    const unsub = scrollY.on('change', v => {
-      const vh = window.innerHeight
-      setPhoneVisible(v > vh * 0.7)
-      const start = vh * 1.05
-      const end = vh * 2.55
-      const p = Math.max(0, Math.min(1, (v - start) / (end - start)))
-      setChatStep(Math.ceil(p * CHAT_SCRIPT.length))
-    })
-    return unsub
-  }, [scrollY])
-
-  const toggleNote = (noteIndex: number) => {
-    if (!heroAudioRef.current) heroAudioRef.current = new Audio()
-    const audio = heroAudioRef.current
-    if (playingNote === noteIndex) {
-      audio.pause()
-      audio.currentTime = 0
-      setPlayingNote(null)
-    } else {
-      audio.src = CHAT_SCRIPT[noteIndex].audioSrc!
-      audio.currentTime = 0
-      audio.play().catch(() => {})
-      audio.onended = () => setPlayingNote(null)
-      setPlayingNote(noteIndex)
+  const getAudio = useCallback(() => {
+    if (!heroAudioRef.current) {
+      const audio = new Audio('/audio/multi-speaker.wav')
+      audio.addEventListener('timeupdate', () => {
+        const t = audio.currentTime
+        let count = 0
+        for (let i = 0; i < CHAT_CUES.length; i++) {
+          if (t >= CHAT_CUES[i]) count = i + 1
+        }
+        setVisibleMessages(count)
+      })
+      audio.addEventListener('ended', () => {
+        setCallPlaying(false)
+        setVisibleMessages(CHAT_SCRIPT.length)
+      })
+      heroAudioRef.current = audio
     }
-  }
+    return heroAudioRef.current
+  }, [])
+
+  const toggleCall = useCallback(() => {
+    const audio = getAudio()
+    if (callPlaying) {
+      audio.pause()
+      setCallPlaying(false)
+    } else {
+      if (visibleMessages >= CHAT_SCRIPT.length) {
+        audio.currentTime = 0
+        setVisibleMessages(0)
+      }
+      audio.play().catch(() => {})
+      setCallPlaying(true)
+    }
+  }, [callPlaying, visibleMessages, getAudio])
 
   useEffect(() => { return () => { heroAudioRef.current?.pause() } }, [])
 
   const easeOutCubic = (p: number) => 1 - Math.pow(1 - p, 3)
-
   const vh = () => (typeof window !== 'undefined' ? window.innerHeight : 800)
 
   const headingOp = useTransform(scrollY, (v: number) => {
@@ -399,13 +483,17 @@ function HeroSection({ ready }: { ready: boolean }) {
   const hintOp = useTransform(scrollY, (v: number) =>
     Math.max(0, 1 - v / (vh() * 0.08))
   )
-  const phoneY = useTransform(scrollY, (v: number) => {
+  const playerY = useTransform(scrollY, (v: number) => {
     const p = easeOutCubic(Math.max(0, Math.min(1, v / (vh() * 0.92))))
-    return `${68 * (1 - p)}vh`
+    return `${52 * (1 - p)}vh`
   })
-  const phoneScale = useTransform(scrollY, (v: number) => {
+  const playerScale = useTransform(scrollY, (v: number) => {
     const p = easeOutCubic(Math.max(0, Math.min(1, v / (vh() * 0.92))))
-    return 0.62 + 0.38 * p
+    return 0.72 + 0.28 * p
+  })
+  const playerOp = useTransform(scrollY, (v: number) => {
+    const p = Math.max(0, Math.min(1, v / (vh() * 0.5)))
+    return 0.15 + 0.85 * p
   })
 
   return (
@@ -414,12 +502,16 @@ function HeroSection({ ready }: { ready: boolean }) {
         position: 'sticky', top: 0, height: '100vh',
         overflow: 'hidden', backgroundColor: '#000d10',
       }}>
-        {/* Video background */}
-        <video autoPlay loop muted playsInline preload="auto"
-          style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: 0.55 }}
-        >
-          <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260403_050628_c4e32401-fab4-4a27-b7a8-6e9291cd5959.mp4" type="video/mp4" />
-        </video>
+        {/* Hero background image */}
+        <Image
+          src="/Hero image 1.png"
+          alt=""
+          aria-hidden="true"
+          fill
+          priority
+          sizes="100vw"
+          style={{ objectFit: 'cover', objectPosition: 'center', opacity: 0.55 }}
+        />
 
         {/* Dark vignette overlay */}
         <div style={{
@@ -455,8 +547,8 @@ function HeroSection({ ready }: { ready: boolean }) {
             {/* Scroll-driven fade */}
             <motion.div style={{ opacity: headingOp, y: headingY, textAlign: 'center' }}>
               <h1 style={{ fontFamily: F, fontSize: 'clamp(2.5rem, 5.5vw, 5.5rem)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.06, margin: 0 }}>
-                <span style={{ display: 'block', color: '#ffffff' }}>Real Estate Leads Move Fast.</span>
-                <span style={{ display: 'block', color: '#bc7155', marginBottom: 36 }}>realcx.ai Moves Faster.</span>
+                <span style={{ display: 'block', color: '#ffffff' }}>Every enquiry deserves a conversation.</span>
+                <span style={{ display: 'block', color: '#ffffff', marginBottom: 36 }}><span style={{ color: '#bc7155' }}>realcx.ai</span> starts all of them.</span>
               </h1>
 
               {/* CTA */}
@@ -503,86 +595,245 @@ function HeroSection({ ready }: { ready: boolean }) {
           </motion.div>
         </div>
 
-        {/* Phone — eased scroll entrance */}
+        {/* Call player — eased scroll entrance */}
         <motion.div
+          className="rr-hero-phone"
           style={{
             position: 'absolute', inset: 0, zIndex: 3,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            y: phoneY,
-            scale: phoneScale,
-            pointerEvents: 'none',
+            padding: '0 2rem',
+            y: playerY,
+            scale: playerScale,
+            opacity: playerOp,
           }}
         >
-          <Phone chatStep={chatStep} playingNote={playingNote} onToggleNote={toggleNote} />
-        </motion.div>
-
-        {/* Story progress track — left of phone */}
-        <motion.div
-          animate={{ opacity: phoneVisible ? 1 : 0 }}
-          transition={{ duration: 0.7 }}
-          style={{
-            position: 'absolute',
-            left: 'clamp(24px, 5vw, 72px)',
-            top: '50%',
-            transform: 'translateY(-50%)',
-            zIndex: 4,
-            display: 'flex',
-            flexDirection: 'column',
-            pointerEvents: 'none',
-          }}
-        >
-          {HERO_STAGES.map((stage, i) => {
-            const isPast = i < heroStage
-            const isActive = i === heroStage
-            const dotColor = isActive ? '#bc7155' : isPast ? '#22C55E' : 'rgba(255,255,255,0.18)'
-            const textColor = isActive ? '#ffffff' : isPast ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)'
-            const lineColor = isPast ? '#22C55E' : 'rgba(255,255,255,0.07)'
-
-            return (
-              <React.Fragment key={i}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <motion.div
-                    animate={{
-                      backgroundColor: isActive ? '#bc7155' : isPast ? '#22C55E' : 'transparent',
-                      borderColor: dotColor,
-                      boxShadow: isActive ? '0 0 10px rgba(188,113,85,0.55)' : 'none',
-                    }}
-                    transition={{ duration: 0.4 }}
-                    style={{
-                      width: 9, height: 9, borderRadius: '50%',
-                      border: '1.5px solid',
-                      flexShrink: 0,
-                    }}
-                  />
-                  <motion.span
-                    animate={{ color: textColor }}
-                    transition={{ duration: 0.35 }}
-                    style={{ fontFamily: F, fontSize: 13, fontWeight: isActive ? 700 : 400, lineHeight: 1, whiteSpace: 'nowrap' }}
-                  >
-                    {stage.label}
-                    {isActive && i === 1 && (
-                      <motion.span
-                        animate={{ opacity: [1, 0.2, 1] }}
-                        transition={{ duration: 1.1, repeat: Infinity }}
-                        style={{ display: 'inline-block', marginLeft: 1 }}
-                      />
-                    )}
-                  </motion.span>
-                </div>
-                {i < HERO_STAGES.length - 1 && (
-                  <motion.div
-                    animate={{ backgroundColor: lineColor }}
-                    transition={{ duration: 0.4 }}
-                    style={{ width: 1, height: 26, marginLeft: 4, marginTop: 5, marginBottom: 5 }}
-                  />
-                )}
-              </React.Fragment>
-            )
-          })}
+          <CallPlayer playing={callPlaying} onToggle={toggleCall} visibleMessages={visibleMessages} />
         </motion.div>
 
       </div>
     </div>
+  )
+}
+
+// ─── Scale visualization section ─────────────────────────────────────────────
+
+const CALL_FEED_DATA = [
+  { name: 'Rahul M.', location: 'Whitefield, BLR', duration: '2:34', outcome: 'Site visit booked', outcomeColor: '#22C55E' },
+  { name: 'Priya S.', location: 'Banjara Hills, HYD', duration: '3:12', outcome: 'Qualified', outcomeColor: '#bc7155' },
+  { name: 'Amit K.', location: 'Koramangala, BLR', duration: '1:48', outcome: 'Site visit booked', outcomeColor: '#22C55E' },
+  { name: 'Sneha R.', location: 'Electronic City', duration: '2:05', outcome: 'Follow-up scheduled', outcomeColor: '#8e8e95' },
+  { name: 'Vikram D.', location: 'Gachibowli, HYD', duration: '3:41', outcome: 'Site visit booked', outcomeColor: '#22C55E' },
+  { name: 'Meera P.', location: 'Jubilee Hills, HYD', duration: '1:22', outcome: 'Qualified', outcomeColor: '#bc7155' },
+  { name: 'Arjun T.', location: 'Sarjapur Road', duration: '2:56', outcome: 'Site visit booked', outcomeColor: '#22C55E' },
+  { name: 'Kavita N.', location: 'Kondapur, HYD', duration: '1:55', outcome: 'Follow-up scheduled', outcomeColor: '#8e8e95' },
+]
+
+const CALL_WAVE = Array.from({ length: 24 }, (_, i) => ({
+  h: 3 + Math.sin(i * 0.8) * 4 + ((i * 7 + 2) % 5) * 0.8,
+  phase: ((i * 11 + 3) % 8) * 0.05,
+  dur: 0.3 + ((i * 13 + 5) % 7) * 0.04,
+}))
+
+function CallCard({ data, index, isActive }: { data: typeof CALL_FEED_DATA[0]; index: number; isActive: boolean }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: index * 0.12, ease: [0.25, 1, 0.5, 1] }}
+      style={{
+        padding: '14px 16px',
+        backgroundColor: isActive ? 'rgba(188,113,85,0.06)' : 'transparent',
+        borderBottom: '1px solid rgba(255,255,255,0.05)',
+        display: 'flex', alignItems: 'center', gap: 12,
+        transition: 'background-color 0.4s',
+      }}
+    >
+      {/* Status dot */}
+      <div style={{ flexShrink: 0, position: 'relative' }}>
+        <div style={{
+          width: 8, height: 8, borderRadius: '50%',
+          backgroundColor: isActive ? '#bc7155' : data.outcomeColor,
+          transition: 'background-color 0.4s',
+        }} />
+        {isActive && (
+          <motion.div
+            animate={{ scale: [1, 2, 1], opacity: [0.4, 0, 0.4] }}
+            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+            style={{ position: 'absolute', inset: -3, borderRadius: '50%', border: '1px solid #bc7155' }}
+          />
+        )}
+      </div>
+
+      {/* Name + location */}
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ fontFamily: F, fontSize: 13, fontWeight: 600, color: '#ffffff', margin: 0, lineHeight: 1.2 }}>
+          {data.name}
+        </p>
+        <p style={{ fontFamily: F, fontSize: 11, color: 'rgba(255,255,255,0.35)', margin: '2px 0 0', lineHeight: 1 }}>
+          {data.location}
+        </p>
+      </div>
+
+      {/* Waveform or outcome */}
+      {isActive ? (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0, height: 16 }}>
+          {CALL_WAVE.slice(0, 12).map((bar, j) => (
+            <motion.div
+              key={j}
+              animate={{ scaleY: [1, bar.h / 3, 1] }}
+              transition={{ duration: bar.dur, repeat: Infinity, ease: 'easeInOut', delay: bar.phase }}
+              style={{
+                width: 1.5, height: bar.h, borderRadius: 1,
+                backgroundColor: '#bc7155', transformOrigin: 'center',
+              }}
+            />
+          ))}
+        </div>
+      ) : (
+        <span style={{
+          fontFamily: F, fontSize: 11, fontWeight: 600,
+          color: data.outcomeColor,
+          flexShrink: 0, whiteSpace: 'nowrap',
+        }}>
+          {data.outcome}
+        </span>
+      )}
+
+      {/* Duration */}
+      <span style={{
+        fontFamily: F, fontSize: 11, color: 'rgba(255,255,255,0.3)',
+        flexShrink: 0, fontVariantNumeric: 'tabular-nums', width: 32, textAlign: 'right',
+      }}>
+        {data.duration}
+      </span>
+    </motion.div>
+  )
+}
+
+function LiveCallFeed() {
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-100px' })
+  const [activeCount, setActiveCount] = useState(0)
+
+  useEffect(() => {
+    if (!inView) return
+    let count = 0
+    const interval = setInterval(() => {
+      count++
+      setActiveCount(count)
+      if (count >= CALL_FEED_DATA.length) clearInterval(interval)
+    }, 500)
+    return () => clearInterval(interval)
+  }, [inView])
+
+  const completedCount = Math.max(0, activeCount - 3)
+  const activeIndices = new Set<number>()
+  for (let i = Math.max(0, activeCount - 3); i < activeCount; i++) activeIndices.add(i)
+
+  return (
+    <div ref={ref}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '16px 20px',
+        borderBottom: '1px solid rgba(255,255,255,0.06)',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{
+            width: 6, height: 6, borderRadius: '50%',
+            backgroundColor: activeIndices.size > 0 ? '#22C55E' : 'rgba(255,255,255,0.2)',
+            transition: 'background-color 0.4s',
+          }} />
+          <span style={{ fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            Live Call Feed
+          </span>
+        </div>
+        <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(255,255,255,0.3)' }}>
+          {activeIndices.size} active
+        </span>
+      </div>
+
+      {/* Call rows — active first, then completed */}
+      <div style={{ maxHeight: 380, overflowY: 'auto', scrollbarWidth: 'none' }} className="chat-scroll">
+        {CALL_FEED_DATA.slice(0, activeCount)
+          .map((data, i) => ({ data, i, active: activeIndices.has(i) }))
+          .sort((a, b) => (a.active === b.active ? a.i - b.i : a.active ? -1 : 1))
+          .map(({ data, i, active }) => (
+            <CallCard key={i} data={data} index={i} isActive={active} />
+          ))}
+      </div>
+
+      {/* Footer stats */}
+      <div style={{
+        display: 'flex', borderTop: '1px solid rgba(255,255,255,0.06)',
+        backgroundColor: 'rgba(255,255,255,0.02)',
+      }}>
+        <div style={{ flex: 1, padding: '16px 20px', borderRight: '1px solid rgba(255,255,255,0.05)' }}>
+          <p style={{ fontFamily: F, fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 4px' }}>
+            Calls Made
+          </p>
+          <p style={{ fontFamily: F, fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.03em', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
+            {activeCount}
+          </p>
+        </div>
+        <div style={{ flex: 1, padding: '16px 20px', borderRight: '1px solid rgba(255,255,255,0.05)' }}>
+          <p style={{ fontFamily: F, fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 4px' }}>
+            Site Visits
+          </p>
+          <p style={{ fontFamily: F, fontSize: 22, fontWeight: 700, color: '#22C55E', letterSpacing: '-0.03em', margin: 0, fontVariantNumeric: 'tabular-nums' }}>
+            {CALL_FEED_DATA.slice(0, completedCount).filter(d => d.outcome === 'Site visit booked').length}
+          </p>
+        </div>
+        <div style={{ flex: 1, padding: '16px 20px' }}>
+          <p style={{ fontFamily: F, fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.3)', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 4px' }}>
+            Avg. Response
+          </p>
+          <p style={{ fontFamily: F, fontSize: 22, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.03em', margin: 0 }}>
+            {activeCount > 0 ? '<1' : '--'}
+            <span style={{ fontSize: 12, fontWeight: 400, color: 'rgba(255,255,255,0.3)', marginLeft: 3 }}>{activeCount > 0 ? 'min' : ''}</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ScaleSection() {
+  return (
+    <section style={{ backgroundColor: '#0f0f1c', padding: '120px 2rem' }}>
+      <div className="rr-roi-cols" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 72, alignItems: 'center' }}>
+
+        {/* Left — copy */}
+        <div>
+          <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
+            Built for Scale
+          </p>
+          <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.4vw, 2.75rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.12, margin: '0 0 24px' }}>
+            When 120 buyers enquire at once, your sales team can't call them all.
+            <span style={{ display: 'block', color: '#bc7155', marginTop: 8 }}>realcx.ai can.</span>
+          </h2>
+          <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0 }}>
+            Hundreds of enquiries can arrive within minutes during a launch. realcx.ai calls every lead instantly, qualifies them, and books site visits while your team focuses on closing.
+          </p>
+        </div>
+
+        {/* Right — live call feed */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
+          style={{
+            backgroundColor: 'rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.07)',
+            overflow: 'hidden',
+          }}
+        >
+          <LiveCallFeed />
+        </motion.div>
+
+      </div>
+    </section>
   )
 }
 
@@ -1063,52 +1314,28 @@ function useCountUp(target: number, duration: number, active: boolean, delay = 0
   return val
 }
 
-function MetricCount({ prefix, num, suffix, active, delay }: { prefix: string; num: number; suffix: string; active: boolean; delay: number }) {
-  const count = useCountUp(num, 1.8, active, delay)
-  return <>{prefix}{count}{suffix}</>
-}
-
-function ROIMetricsRow() {
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
+function CalcMetric({ prefix, num, suffix, label, active, delay }: { prefix: string; num: number; suffix: string; label: string; active: boolean; delay: number }) {
+  const count = useCountUp(num, 1.6, active, delay)
   return (
-    <div ref={ref} className="rr-grid-5" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)' }}>
-      {ROI_METRICS.map((m, i) => (
-        <motion.div
-          key={m.label}
-          initial={{ opacity: 0, y: 22 }}
-          animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
-          transition={{ duration: 0.65, ease: [0.25, 1, 0.5, 1], delay: i * 0.09 }}
-          style={{
-            padding: '36px 24px 32px',
-            borderRight: i < 4 ? '1px solid rgba(0,13,16,0.08)' : 'none',
-          }}
-        >
-          <p style={{
-            fontFamily: F,
-            fontSize: 'clamp(2rem, 2.8vw, 2.75rem)',
-            fontWeight: 700,
-            color: '#bc7155',
-            letterSpacing: '-0.04em',
-            lineHeight: 1,
-            margin: '0 0 14px',
-          }}>
-            {m.display ?? <MetricCount prefix={m.prefix} num={m.num} suffix={m.suffix} active={inView} delay={0.2 + i * 0.1} />}
-          </p>
-          <p style={{
-            fontFamily: F,
-            fontSize: 11,
-            fontWeight: 600,
-            color: '#000d10',
-            letterSpacing: '0.07em',
-            textTransform: 'uppercase',
-            margin: 0,
-            lineHeight: 1.5,
-          }}>
-            {m.label}
-          </p>
-        </motion.div>
-      ))}
+    <div style={{ marginBottom: 28 }}>
+      <p style={{
+        fontFamily: F,
+        fontSize: 'clamp(2rem, 3.2vw, 2.75rem)',
+        fontWeight: 700,
+        color: '#bc7155',
+        letterSpacing: '-0.04em',
+        lineHeight: 1,
+        margin: '0 0 8px',
+      }}>
+        {prefix}{count}{suffix}
+      </p>
+      <p style={{
+        fontFamily: F, fontSize: 13, fontWeight: 600,
+        color: '#000d10', letterSpacing: '0.06em',
+        textTransform: 'uppercase', margin: 0, lineHeight: 1.5,
+      }}>
+        {label}
+      </p>
     </div>
   )
 }
@@ -1314,120 +1541,162 @@ function AIAgentSection() {
   )
 }
 
-// ─── ROI section ─────────────────────────────────────────────────────────────
+// ─── ROI Calculator section ──────────────────────────────────────────────────
 
-const ROI_WITHOUT = [
-  '5 sales reps at ₹40,000/month each',
-  'Leads called after 2–6 hours',
-  'Missed enquiries on weekends and nights',
-  'Manual follow-up calls',
-  'Inconsistent qualification',
-  'Fewer site visits booked per month',
-]
-
-const ROI_WITH = [
-  'AI responds in under 60 seconds',
-  '24/7 availability, every lead reached',
-  'Zero missed enquiries, ever',
-  'Automated WhatsApp follow-ups',
-  'Structured lead scoring on every call',
-  'More site visits, higher conversion',
-]
-
-const ROI_METRICS = [
-  { prefix: '+',  num: 37, suffix: '%', label: 'More Site Visits' },
-  { prefix: '',   num: 52, suffix: '%', label: 'Faster Lead Response' },
-  { prefix: '',   num: 100, suffix: '%', label: 'Lead Coverage' },
-  { prefix: '',   num: 0,  suffix: '',  display: '24/7', label: 'Availability' },
-  { prefix: '₹',  num: 18, suffix: 'L', label: 'Potential Annual Savings' },
-]
+function SliderInput({ label, value, display, min, max, step, onChange }: {
+  label: string; value: number; display: string; min: number; max: number; step: number
+  onChange: (v: number) => void
+}) {
+  const pct = ((value - min) / (max - min)) * 100
+  return (
+    <div style={{ padding: '28px 0', borderBottom: '1px solid rgba(0,13,16,0.06)' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+        <label style={{ fontFamily: F, fontSize: 15, fontWeight: 500, color: '#000d10', letterSpacing: '-0.01em' }}>
+          {label}
+        </label>
+        <span style={{
+          fontFamily: F, fontSize: 22, fontWeight: 700, color: '#bc7155',
+          letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums',
+          minWidth: 56, textAlign: 'right',
+        }}>
+          {display}
+        </span>
+      </div>
+      <div style={{ position: 'relative' }}>
+        <div style={{
+          position: 'absolute', top: '50%', left: 0, right: 0, height: 4,
+          transform: 'translateY(-50%)', borderRadius: 2, pointerEvents: 'none',
+          background: `linear-gradient(90deg, #bc7155 ${pct}%, rgba(0,13,16,0.08) ${pct}%)`,
+        }} />
+        <input
+          type="range" min={min} max={max} step={step} value={value}
+          onChange={e => onChange(Number(e.target.value))}
+          className="rr-slider"
+          style={{ position: 'relative', zIndex: 1, background: 'transparent' }}
+        />
+      </div>
+    </div>
+  )
+}
 
 function ROISection() {
+  const [leads, setLeads] = useState(300)
+  const [reps, setReps] = useState(5)
+  const [missedPct, setMissedPct] = useState(20)
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-60px' })
+
+  const siteVisitLift = Math.round(15 + (leads / 1500) * 25 + (missedPct / 40) * 12)
+  const qualifiedLift = Math.round(10 + (leads / 1500) * 20 + (missedPct / 40) * 8)
+  const convMultiplier = Math.max(2, Math.round(leads / (reps * 40)))
+  const annualSavings = Math.round(reps * 0.45 * 12 * (0.6 + (missedPct / 40) * 0.4))
+
   return (
     <section style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
-      <div className="rr-roi-cols" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: 72, alignItems: 'center' }}>
+      <div ref={ref} className="rr-roi-cols" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 80, alignItems: 'start' }}>
 
-        {/* Left — editorial */}
+        {/* Left — editorial copy */}
         <div>
           <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            Business Impact
+            Live ROI Calculator
           </p>
           <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.6vw, 3rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.08, margin: '0 0 24px' }}>
-            The ROI of never missing a lead.
+            What could every missed enquiry be costing you?
           </h2>
-          <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 32px' }}>
-            Every enquiry deserves an immediate response. realcx.ai answers, qualifies, follows up, and books site visits automatically—day or night.
+          <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 48px' }}>
+            Adjust the inputs to estimate how realcx.ai could increase site visits, recover missed opportunities, and improve your sales team's efficiency.
           </p>
-          <p style={{ fontFamily: F, fontSize: 14, color: '#8e8e95', margin: 0, lineHeight: 1.6, borderLeft: '2px solid rgba(0,13,16,0.12)', paddingLeft: 14 }}>
-            Based on a 5-person sales team in India averaging 300 leads/month.
-          </p>
+
+          {/* Results */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
+            <p style={{ fontFamily: F, fontSize: 12, fontWeight: 600, color: '#8e8e95', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 28px' }}>
+              Estimated Impact
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 40px' }}>
+              <CalcMetric prefix="+" num={siteVisitLift} suffix="%" label="More Site Visits" active={inView} delay={0.3} />
+              <CalcMetric prefix="+" num={qualifiedLift} suffix="%" label="More Qualified Buyers" active={inView} delay={0.4} />
+              <CalcMetric prefix="" num={convMultiplier} suffix="x" label="Conversations Handled" active={inView} delay={0.5} />
+              <CalcMetric prefix="₹" num={annualSavings} suffix="L" label="Annual Savings" active={inView} delay={0.6} />
+            </div>
+          </motion.div>
         </div>
 
-        {/* Right — comparison card */}
+        {/* Right — calculator card */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
-          style={{ backgroundColor: '#0f0f1c', border: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden' }}
+          style={{
+            backgroundColor: '#ffffff',
+            border: '1px solid rgba(0,13,16,0.08)',
+            boxShadow: '0 4px 32px rgba(0,13,16,0.04), 0 1px 4px rgba(0,13,16,0.03)',
+            padding: '48px 44px',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
         >
-          {/* Two-col comparison */}
-          <div className="rr-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
+          {/* Top accent */}
+          <div style={{
+            position: 'absolute', top: 0, left: 0, right: 0, height: 2,
+            background: 'linear-gradient(90deg, #bc7155 0%, rgba(188,113,85,0.08) 100%)',
+          }} />
 
-            {/* WITHOUT */}
-            <div style={{ padding: '32px 28px', borderRight: '1px solid rgba(255,255,255,0.07)' }}>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: 7,
-                padding: '5px 12px', borderRadius: 1000,
-                backgroundColor: 'rgba(255,255,255,0.05)',
-                border: '1px solid rgba(255,255,255,0.08)',
-                marginBottom: 24,
-              }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#8e8e95', flexShrink: 0 }} />
-                <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: '#8e8e95', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Without realcx.ai</span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {ROI_WITHOUT.map((item, i) => (
-                  <div key={item} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 0', borderBottom: i < ROI_WITHOUT.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-                    <span style={{ fontFamily: F, fontSize: 14, color: '#8e8e95', lineHeight: 1.5, flexShrink: 0, paddingTop: 1 }}>-</span>
-                    <span style={{ fontFamily: F, fontSize: 15, color: '#8e8e95', lineHeight: 1.55 }}>{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* WITH */}
-            <div style={{ padding: '32px 28px' }}>
-              <div style={{
-                display: 'inline-flex', alignItems: 'center', gap: 7,
-                padding: '5px 12px', borderRadius: 1000,
-                backgroundColor: 'rgba(188,113,85,0.1)',
-                border: '1px solid rgba(188,113,85,0.25)',
-                marginBottom: 24,
-              }}>
-                <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#bc7155', flexShrink: 0 }} />
-                <span style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: '#bc7155', letterSpacing: '0.06em', textTransform: 'uppercase' }}>With realcx.ai</span>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {ROI_WITH.map((item, i) => (
-                  <div key={item} style={{ display: 'flex', gap: 12, alignItems: 'flex-start', padding: '11px 0', borderBottom: i < ROI_WITH.length - 1 ? '1px solid rgba(255,255,255,0.05)' : 'none' }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#bc7155" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0, marginTop: 2 }}>
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                    <span style={{ fontFamily: F, fontSize: 15, color: '#d5d3d4', lineHeight: 1.55 }}>{item}</span>
-                  </div>
-                ))}
-              </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+            <p style={{ fontFamily: F, fontSize: 13, fontWeight: 600, color: '#8e8e95', letterSpacing: '0.1em', textTransform: 'uppercase', margin: 0 }}>
+              Your numbers
+            </p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#22C55E' }} />
+              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 600, color: '#22C55E', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Live</span>
             </div>
           </div>
 
+          <SliderInput
+            label="Monthly property enquiries"
+            value={leads} display={leads.toLocaleString('en-IN')}
+            min={50} max={2000} step={50}
+            onChange={setLeads}
+          />
+          <SliderInput
+            label="Sales team size"
+            value={reps} display={String(reps)}
+            min={1} max={50} step={1}
+            onChange={setReps}
+          />
+          <SliderInput
+            label="Estimated missed enquiries"
+            value={missedPct} display={`${missedPct}%`}
+            min={5} max={40} step={1}
+            onChange={setMissedPct}
+          />
+
+          <div style={{ marginTop: 36 }}>
+            <a
+              href="#contact"
+              style={{
+                fontFamily: F, fontSize: 17, fontWeight: 700,
+                backgroundColor: '#bc7155', color: '#ffffff',
+                padding: '16px 32px', borderRadius: 1000,
+                textDecoration: 'none', display: 'inline-block',
+                transition: 'opacity 0.2s',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.opacity = '0.85' }}
+              onMouseLeave={e => { e.currentTarget.style.opacity = '1' }}
+            >
+              Get your custom proposal
+            </a>
+          </div>
+
+          <p style={{ fontFamily: F, fontSize: 13, color: '#8e8e95', margin: '20px 0 0', lineHeight: 1.6, opacity: 0.6 }}>
+            Estimates based on industry benchmarks for Indian real estate teams.
+          </p>
         </motion.div>
 
-      </div>
-
-      {/* Metrics row — full width below the two-column layout */}
-      <div style={{ maxWidth: 1200, margin: '48px auto 0' }}>
-        <ROIMetricsRow />
       </div>
     </section>
   )
@@ -1728,565 +1997,6 @@ function GlobalPresenceSection() {
         </div>
       </div>
 
-    </section>
-  )
-}
-
-// ─── How it works section ─────────────────────────────────────────────────────
-
-const HIW_STEPS = [
-  {
-    title: 'Set up your AI agent',
-    nav: 'Agent setup',
-    description: 'Pick a name. Pick a voice. Set the rules. Done in minutes, not days.',
-    activeNav: 6,
-  },
-  {
-    title: 'Lead arrives',
-    nav: 'Lead arrives',
-    description: 'Buyer fills the form. Priya is already queued to call. No one has to lift a finger.',
-    activeNav: 1,
-  },
-  {
-    title: 'AI calls in 60 seconds',
-    nav: 'AI calls',
-    description: '60 seconds. That\'s the window. No hold music, no scripts, no missed moments.',
-    activeNav: 2,
-  },
-  {
-    title: 'Lead is qualified',
-    nav: 'Qualification',
-    description: 'Budget. Timeline. Decision-maker. All pulled from the conversation, no forms, no surveys.',
-    activeNav: 1,
-  },
-  {
-    title: 'CRM is auto-updated',
-    nav: 'CRM sync',
-    description: 'Full call transcript, lead score, and key data, in your CRM before your team even sees the name.',
-    activeNav: 4,
-  },
-  {
-    title: 'Site visit booked',
-    nav: 'Visit booked',
-    description: 'Hot lead? Site visit booked. WhatsApp confirmation sent. Your agent just walks in prepared.',
-    activeNav: 3,
-  },
-]
-
-const SIDEBAR_NAV = [
-  { label: 'Dashboard',    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg> },
-  { label: 'Lead Queue',   icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> },
-  { label: 'Active Calls', icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.6a16 16 0 0 0 6.29 6.29l.86-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg> },
-  { label: 'Calendar',     icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> },
-  { label: 'CRM Sync',     icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg> },
-  { label: 'Analytics',    icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> },
-  { label: 'Settings',     icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> },
-]
-
-function DashboardScreen({ step }: { step: number }) {
-
-  const screens = [
-    /* Step 0 — Agent Setup */
-    <div key="setup" style={{ height: '100%', display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
-      {/* Header */}
-      <div style={{ padding: '11px 18px', borderBottom: '1px solid rgba(26,39,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-        <div>
-          <p style={{ fontFamily: F, fontSize: 10, color: '#7A8AA6', margin: '0 0 1px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Agent Configuration</p>
-          <h3 style={{ fontFamily: F, fontSize: 14, fontWeight: 600, color: '#1A2744', margin: 0 }}>Set up your AI voice agent</h3>
-        </div>
-        <div style={{ backgroundColor: '#1A2744', color: '#C9A86C', fontFamily: F, fontSize: 10, fontWeight: 700, padding: '5px 14px', borderRadius: 6, cursor: 'pointer' }}>
-          Save &amp; Activate →
-        </div>
-      </div>
-
-      <div style={{ flex: 1, overflowY: 'auto', padding: '12px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-
-        {/* Row 1 — Identity + Voice */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-
-          {/* Identity */}
-          <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px' }}>
-            <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 8px' }}>Identity</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-              <div>
-                <label style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6', display: 'block', marginBottom: 3 }}>Agent name</label>
-                <div style={{ backgroundColor: '#F6F7FA', border: '1px solid rgba(26,39,68,0.12)', borderRadius: 5, padding: '5px 9px', fontFamily: F, fontSize: 11, color: '#1A2744', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  Priya <span style={{ color: '#C9A86C', fontSize: 9 }}>✎</span>
-                </div>
-              </div>
-              <div>
-                <label style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6', display: 'block', marginBottom: 3 }}>Gender</label>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  {['Female', 'Male'].map((g, gi) => (
-                    <div key={g} style={{ display: 'flex', alignItems: 'center', gap: 4, padding: '4px 8px', borderRadius: 4, backgroundColor: gi === 0 ? 'rgba(26,39,68,0.06)' : 'transparent', border: `1px solid ${gi === 0 ? '#1A2744' : 'rgba(26,39,68,0.12)'}` }}>
-                      <div style={{ width: 7, height: 7, borderRadius: '50%', border: `1.5px solid ${gi === 0 ? '#1A2744' : '#C0C8D8'}`, backgroundColor: gi === 0 ? '#1A2744' : 'transparent', flexShrink: 0 }} />
-                      <span style={{ fontFamily: F, fontSize: 10, color: gi === 0 ? '#1A2744' : '#7A8AA6' }}>{g}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <label style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6', display: 'block', marginBottom: 3 }}>Languages</label>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                  {['Hindi', 'English', 'Telugu', '+4'].map((l, li) => (
-                    <span key={l} style={{ fontFamily: F, fontSize: 9, padding: '2px 7px', borderRadius: 99, backgroundColor: li < 3 ? 'rgba(201,168,108,0.12)' : 'rgba(26,39,68,0.06)', color: li < 3 ? '#A07840' : '#7A8AA6', border: `1px solid ${li < 3 ? 'rgba(201,168,108,0.3)' : 'rgba(26,39,68,0.1)'}` }}>{l}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Voice */}
-          <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px' }}>
-            <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 8px' }}>Voice &amp; Speech</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-              <div>
-                <label style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6', display: 'block', marginBottom: 4 }}>Select voice</label>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {[{ name: 'Priya, Warm', active: true }, { name: 'Anika, Crisp', active: false }, { name: 'Meera, Calm', active: false }].map(v => (
-                    <div key={v.name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '4px 8px', borderRadius: 5, backgroundColor: v.active ? 'rgba(26,39,68,0.06)' : 'transparent', border: `1px solid ${v.active ? '#1A2744' : 'rgba(26,39,68,0.08)'}` }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                        <div style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: v.active ? '#1A2744' : 'rgba(26,39,68,0.2)' }} />
-                        <span style={{ fontFamily: F, fontSize: 10, color: v.active ? '#1A2744' : '#7A8AA6' }}>{v.name}</span>
-                      </div>
-                      <div style={{ width: 16, height: 16, borderRadius: '50%', backgroundColor: 'rgba(26,39,68,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg width="7" height="7" viewBox="0 0 10 10" fill="#374766"><polygon points="3,1 9,5 3,9"/></svg>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 3 }}>
-                  <label style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6' }}>Speaking speed</label>
-                  <span style={{ fontFamily: F, fontSize: 9, color: '#1A2744', fontWeight: 600 }}>1.0×</span>
-                </div>
-                <div style={{ height: 4, backgroundColor: 'rgba(26,39,68,0.08)', borderRadius: 2, position: 'relative' }}>
-                  <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: '50%', backgroundColor: '#1A2744', borderRadius: 2 }} />
-                  <div style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 8, height: 8, borderRadius: '50%', backgroundColor: '#1A2744', border: '1.5px solid #fff', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Row 2 — Instructions */}
-        <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px' }}>
-          <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 7px' }}>Agent Instructions</p>
-          <div style={{ backgroundColor: '#F6F7FA', border: '1px solid rgba(26,39,68,0.10)', borderRadius: 5, padding: '7px 10px', minHeight: 44 }}>
-            <p style={{ fontFamily: F, fontSize: 10, color: '#374766', lineHeight: 1.55, margin: 0 }}>
-              You are Priya, a friendly voice agent for <strong style={{ color: '#1A2744' }}>Skyview Developers</strong>. Your goal is to qualify leads and book site visits. Ask about budget, timeline, and purpose. Always speak in the buyer&apos;s preferred language. Do not discuss pricing unless asked.
-            </p>
-          </div>
-        </div>
-
-        {/* Row 3 — Post-call + Knowledge base */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-
-          {/* Post-call actions */}
-          <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px' }}>
-            <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 8px' }}>Post-call Actions</p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {[
-                { label: 'Schedule site visit', on: true },
-                { label: 'Send WhatsApp confirmation', on: true },
-                { label: 'Update CRM record', on: true },
-                { label: 'Email call summary', on: true },
-                { label: 'Schedule follow-up if unqualified', on: false },
-              ].map(a => (
-                <div key={a.label} style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <div style={{ width: 13, height: 13, borderRadius: 3, backgroundColor: a.on ? '#1A2744' : 'transparent', border: `1.5px solid ${a.on ? '#1A2744' : 'rgba(26,39,68,0.2)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                    {a.on && <svg width="7" height="7" viewBox="0 0 8 8" fill="none"><path d="M1.5 4l2 2 3-3" stroke="#C9A86C" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                  </div>
-                  <span style={{ fontFamily: F, fontSize: 10, color: a.on ? '#1A2744' : '#7A8AA6' }}>{a.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Knowledge base + Working hours */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {/* Knowledge base */}
-            <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px' }}>
-              <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 7px' }}>Knowledge Base</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                {['Skyview_Brochure.pdf', 'Pricing_2024.pdf', 'FAQ_Doc.pdf'].map(f => (
-                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 7px', backgroundColor: '#F6F7FA', borderRadius: 4 }}>
-                    <svg width="10" height="11" viewBox="0 0 24 24" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="#7A8AA6" strokeWidth="1.5"/><polyline points="14 2 14 8 20 8" stroke="#7A8AA6" strokeWidth="1.5"/></svg>
-                    <span style={{ fontFamily: F, fontSize: 9, color: '#374766', flex: 1 }}>{f}</span>
-                    <svg width="8" height="8" viewBox="0 0 10 10" fill="none"><line x1="1" y1="1" x2="9" y2="9" stroke="#C0C8D8" strokeWidth="1.3" strokeLinecap="round"/><line x1="9" y1="1" x2="1" y2="9" stroke="#C0C8D8" strokeWidth="1.3" strokeLinecap="round"/></svg>
-                  </div>
-                ))}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 2 }}>
-                  <div style={{ flex: 1, height: 1, backgroundColor: 'rgba(26,39,68,0.07)' }} />
-                  <span style={{ fontFamily: F, fontSize: 9, color: '#C9A86C', cursor: 'pointer' }}>+ Upload file</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Working hours */}
-            <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px', flex: 1 }}>
-              <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 7px' }}>Working Hours</p>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <div style={{ display: 'flex', gap: 3 }}>
-                  {['M','T','W','T','F','S','S'].map((d, di) => (
-                    <div key={di} style={{ width: 18, height: 18, borderRadius: 4, backgroundColor: di < 6 ? '#1A2744' : 'rgba(26,39,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <span style={{ fontFamily: F, fontSize: 8, fontWeight: 700, color: di < 6 ? '#C9A86C' : '#C0C8D8' }}>{d}</span>
-                    </div>
-                  ))}
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <div style={{ backgroundColor: '#F6F7FA', border: '1px solid rgba(26,39,68,0.1)', borderRadius: 4, padding: '3px 7px', fontFamily: F, fontSize: 9, color: '#1A2744' }}>09:00 AM</div>
-                  <span style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6' }}>to</span>
-                  <div style={{ backgroundColor: '#F6F7FA', border: '1px solid rgba(26,39,68,0.1)', borderRadius: 4, padding: '3px 7px', fontFamily: F, fontSize: 9, color: '#1A2744' }}>09:00 PM</div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                  {[{ label: 'Call immediately on lead', on: true }, { label: 'Schedule for next window', on: false }].map(opt => (
-                    <div key={opt.label} style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                      <div style={{ width: 7, height: 7, borderRadius: '50%', border: `1.5px solid ${opt.on ? '#1A2744' : '#C0C8D8'}`, backgroundColor: opt.on ? '#1A2744' : 'transparent' }} />
-                      <span style={{ fontFamily: F, fontSize: 9, color: opt.on ? '#1A2744' : '#7A8AA6' }}>{opt.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Email summaries */}
-        <div style={{ border: '1px solid rgba(26,39,68,0.10)', borderRadius: 8, padding: '10px 12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div>
-            <p style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#C9A86C', letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 2px' }}>Email Summaries</p>
-            <p style={{ fontFamily: F, fontSize: 10, color: '#374766', margin: 0 }}>After every call: send full summary, transcript, and lead score to <span style={{ color: '#1A2744', fontWeight: 600 }}>team@skyviewdev.com</span></p>
-          </div>
-          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexShrink: 0 }}>
-            <span style={{ fontFamily: F, fontSize: 9, color: '#374766' }}>After every call</span>
-            <div style={{ width: 28, height: 15, backgroundColor: '#1A2744', borderRadius: 99, position: 'relative' }}>
-              <div style={{ position: 'absolute', right: 2, top: 2, width: 11, height: 11, borderRadius: '50%', backgroundColor: '#C9A86C' }} />
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>,
-
-    /* Step 1 — Lead Queue */
-    <div key="0" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(26,39,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <p style={{ fontFamily: F, fontSize: 11, color: '#7A8AA6', margin: '0 0 2px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Lead Queue</p>
-          <h3 style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: '#1A2744', margin: 0 }}>Live Incoming Leads</h3>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <motion.div animate={{ opacity: [1,0.3,1] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#22C55E' }} />
-          <span style={{ fontFamily: F, fontSize: 11, fontWeight: 600, color: '#22C55E' }}>LIVE</span>
-        </div>
-      </div>
-      <div style={{ padding: '0 20px', flex: 1 }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead>
-            <tr style={{ borderBottom: '1px solid rgba(26,39,68,0.07)' }}>
-              {['Name', 'Phone', 'Interest', 'Source', 'Status'].map(h => (
-                <th key={h} style={{ fontFamily: F, fontSize: 10, fontWeight: 600, color: '#7A8AA6', textAlign: 'left', padding: '8px 8px 8px 0', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[
-              { name: 'Rahul Mehta', phone: '+91 98765 43210', interest: '3BHK · Pune', source: 'Housing.com', status: 'Calling in 0:37', hot: true },
-              { name: 'Anjali Sharma', phone: '+91 87654 32109', interest: '2BHK · Bengaluru', source: 'IVR', status: 'Queued', hot: false },
-              { name: 'Vikram Rao', phone: '+91 76543 21098', interest: '4BHK · Mumbai', source: 'Facebook Ad', status: 'Queued', hot: false },
-              { name: 'Pooja Nair', phone: '+91 65432 10987', interest: 'Plot · Hyderabad', source: 'Portal', status: 'Queued', hot: false },
-            ].map((row, i) => (
-              <tr key={i} style={{ borderBottom: '1px solid rgba(26,39,68,0.05)', backgroundColor: row.hot ? 'rgba(201,168,108,0.06)' : 'transparent' }}>
-                <td style={{ fontFamily: F, fontSize: 12, fontWeight: row.hot ? 600 : 400, color: '#1A2744', padding: '9px 8px 9px 0' }}>{row.name}</td>
-                <td style={{ fontFamily: F, fontSize: 11, color: '#374766', padding: '9px 8px 9px 0' }}>{row.phone}</td>
-                <td style={{ fontFamily: F, fontSize: 11, color: '#374766', padding: '9px 8px 9px 0' }}>{row.interest}</td>
-                <td style={{ fontFamily: F, fontSize: 11, color: '#374766', padding: '9px 8px 9px 0' }}>{row.source}</td>
-                <td style={{ padding: '9px 0' }}>
-                  <span style={{ fontFamily: F, fontSize: 10, fontWeight: 600, padding: '3px 8px', borderRadius: 99, backgroundColor: row.hot ? 'rgba(201,168,108,0.15)' : 'rgba(26,39,68,0.06)', color: row.hot ? '#A07840' : '#7A8AA6' }}>{row.status}</span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>,
-
-    /* Step 1 — Active Call */
-    <div key="1" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(26,39,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <p style={{ fontFamily: F, fontSize: 11, color: '#7A8AA6', margin: '0 0 2px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Active Call</p>
-          <h3 style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: '#1A2744', margin: 0 }}>Rahul Mehta · +91 98765 43210</h3>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontFamily: 'monospace', fontSize: 13, color: '#374766' }}>0:47</span>
-          <div style={{ backgroundColor: '#FEE2E2', color: '#DC2626', fontFamily: F, fontSize: 10, fontWeight: 700, padding: '3px 10px', borderRadius: 99, letterSpacing: '0.06em' }}>● LIVE</div>
-        </div>
-      </div>
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {[
-          { role: 'AI', text: 'Hi, this is Priya calling from RealCX. Am I speaking with Rahul?' },
-          { role: 'Lead', text: 'Yes, this is Rahul.' },
-          { role: 'AI', text: 'Hi Rahul! You recently enquired about a 3BHK in Pune. Is this a good time to talk?' },
-          { role: 'Lead', text: 'Yes, go ahead.' },
-          { role: 'AI', text: 'Are you buying for self-use or as an investment?' },
-          { role: 'Lead', text: "Self-use. It's for my family." },
-          { role: 'AI', text: "Got it. And roughly what's your budget range?" },
-        ].map((msg, i) => (
-          <div key={i} style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-            <div style={{ flexShrink: 0, width: 22, height: 22, borderRadius: '50%', backgroundColor: msg.role === 'AI' ? '#1A2744' : '#E2E4EA', display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
-              <span style={{ fontSize: 9, color: msg.role === 'AI' ? '#C9A86C' : '#374766', fontWeight: 700 }}>{msg.role === 'AI' ? 'AI' : 'R'}</span>
-            </div>
-            <div style={{ flex: 1 }}>
-              <span style={{ fontFamily: F, fontSize: 10, color: '#7A8AA6', display: 'block', marginBottom: 2 }}>{msg.role === 'AI' ? 'Priya · AI Agent' : 'Rahul · Lead'}</span>
-              <p style={{ fontFamily: F, fontSize: 12, color: '#1A2744', lineHeight: 1.5, margin: 0 }}>{msg.text}</p>
-            </div>
-          </div>
-        ))}
-        <div style={{ display: 'flex', gap: 4, paddingLeft: 30 }}>
-          {[0,1,2].map(i => <motion.div key={i} animate={{ opacity: [1,0.3,1] }} transition={{ repeat: Infinity, duration: 1.2, delay: i*0.2 }} style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#C9A86C' }} />)}
-        </div>
-      </div>
-    </div>,
-
-    /* Step 2 — Lead Qualification */
-    <div key="2" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(26,39,68,0.08)' }}>
-        <p style={{ fontFamily: F, fontSize: 11, color: '#7A8AA6', margin: '0 0 2px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Lead Profile</p>
-        <h3 style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: '#1A2744', margin: 0 }}>Rahul Mehta, Qualification Summary</h3>
-      </div>
-      <div style={{ flex: 1, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-        {[
-          { label: 'Budget', value: '₹80–90 Lakhs', done: true },
-          { label: 'Timeline', value: '3 months', done: true },
-          { label: 'Purpose', value: 'Self-use (family)', done: true },
-          { label: 'Decision Maker', value: 'Yes', done: true },
-          { label: 'Project Interest', value: '3BHK · Skyview Phase 2, Pune', done: true },
-          { label: 'Site Visit Ready', value: 'Saturday preferred', done: true },
-        ].map(f => (
-          <div key={f.label} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 12px', backgroundColor: 'rgba(26,39,68,0.03)', borderRadius: 8 }}>
-            <span style={{ fontFamily: F, fontSize: 12, color: '#374766' }}>{f.label}</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ fontFamily: F, fontSize: 12, fontWeight: 600, color: '#1A2744' }}>{f.value}</span>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="#22C55E" fillOpacity="0.15"/><path d="M4 7l2 2 4-4" stroke="#22C55E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            </div>
-          </div>
-        ))}
-        <div style={{ marginTop: 8, padding: '12px 16px', backgroundColor: '#1A2744', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div>
-            <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.55)', margin: '0 0 2px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Lead Score</p>
-            <p style={{ fontFamily: F, fontSize: 22, fontWeight: 400, color: '#FFFFFF', margin: 0, letterSpacing: '-0.03em' }}>87 <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.45)' }}>/ 100</span></p>
-          </div>
-          <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, backgroundColor: '#C9A86C', color: '#FFFFFF', padding: '4px 12px', borderRadius: 99, letterSpacing: '0.06em' }}>HOT LEAD</span>
-        </div>
-      </div>
-    </div>,
-
-    /* Step 3 — CRM Sync */
-    <div key="3" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(26,39,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div>
-          <p style={{ fontFamily: F, fontSize: 11, color: '#7A8AA6', margin: '0 0 2px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>CRM Sync</p>
-          <h3 style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: '#1A2744', margin: 0 }}>Zoho CRM · Rahul Mehta</h3>
-        </div>
-        <span style={{ fontFamily: F, fontSize: 11, color: '#22C55E', fontWeight: 600 }}>● Synced just now</span>
-      </div>
-      <div style={{ flex: 1, padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 7 }}>
-        {[
-          'Contact record created',
-          'Lead score: 87 populated',
-          'Budget range: ₹80–90L saved',
-          'Call recording attached (0:47)',
-          'Full conversation transcript saved',
-          'Tags: Hot Lead, Site Visit Ready',
-          'Next action: Schedule site visit',
-          'Assigned to: Suresh Kumar (Agent)',
-        ].map((item, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 0', borderBottom: '1px solid rgba(26,39,68,0.05)' }}>
-            <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="7" fill="#22C55E" fillOpacity="0.12"/><path d="M4.5 7.5l2 2 4-4" stroke="#22C55E" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            <span style={{ fontFamily: F, fontSize: 12, color: '#374766' }}>{item}</span>
-          </div>
-        ))}
-      </div>
-    </div>,
-
-    /* Step 4 — Site Visit Booked */
-    <div key="4" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ padding: '14px 20px', borderBottom: '1px solid rgba(26,39,68,0.08)' }}>
-        <p style={{ fontFamily: F, fontSize: 11, color: '#7A8AA6', margin: '0 0 2px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Calendar · Site Visit</p>
-        <h3 style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: '#1A2744', margin: 0 }}>Appointment Confirmed</h3>
-      </div>
-      <div style={{ flex: 1, padding: '16px 20px', display: 'flex', gap: 16 }}>
-        {/* Booking card */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <div style={{ backgroundColor: '#1A2744', borderRadius: 12, padding: '16px 18px', color: '#fff' }}>
-            <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.5)', margin: '0 0 8px', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Site Visit Details</p>
-            <p style={{ fontFamily: F, fontSize: 14, fontWeight: 600, color: '#FFFFFF', margin: '0 0 4px' }}>Rahul Mehta</p>
-            <p style={{ fontFamily: F, fontSize: 12, color: '#C9A86C', margin: '0 0 8px' }}>Skyview Phase 2, Pune</p>
-            <p style={{ fontFamily: F, fontSize: 13, fontWeight: 600, color: '#FFFFFF', margin: '0 0 2px' }}>Saturday, 15 March · 11:00 AM</p>
-            <p style={{ fontFamily: F, fontSize: 11, color: 'rgba(255,255,255,0.5)', margin: 0 }}>Agent: Suresh Kumar</p>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
-            {['Agent calendar updated', 'WhatsApp sent to Rahul', 'SMS confirmation sent', 'CRM record marked: Site Visit Scheduled'].map(item => (
-              <div key={item} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" fill="#22C55E" fillOpacity="0.12"/><path d="M4 7l2 2 4-4" stroke="#22C55E" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                <span style={{ fontFamily: F, fontSize: 12, color: '#374766' }}>{item}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        {/* WhatsApp preview */}
-        <div style={{ width: 140, flexShrink: 0 }}>
-          <p style={{ fontFamily: F, fontSize: 10, color: '#7A8AA6', margin: '0 0 8px', letterSpacing: '0.04em' }}>WhatsApp preview</p>
-          <div style={{ backgroundColor: '#DCF8C6', borderRadius: '10px 10px 0 10px', padding: '8px 10px' }}>
-            <p style={{ fontFamily: F, fontSize: 10, color: '#1A2744', lineHeight: 1.5, margin: 0 }}>Hi Rahul! Your site visit at <strong>Skyview Phase 2</strong> is confirmed for <strong>Saturday, 11 AM</strong>. Our team will meet you at the entrance. 🏠</p>
-            <p style={{ fontFamily: F, fontSize: 9, color: '#7A8AA6', margin: '4px 0 0', textAlign: 'right' }}>✓✓ 11:02 AM</p>
-          </div>
-        </div>
-      </div>
-    </div>,
-  ]
-
-  return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={step}
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
-        style={{ height: '100%' }}
-      >
-        {screens[step]}
-      </motion.div>
-    </AnimatePresence>
-  )
-}
-
-function HowItWorksSection() {
-  const [active, setActive] = useState(0)
-
-  return (
-    <section id="how-it-works" style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
-      <div className="rr-hiw-cols" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 64, alignItems: 'center' }}>
-
-        {/* Left — label, heading, step list */}
-        <div>
-          <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            How it works
-          </p>
-          <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.2vw, 2.75rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 48px' }}>
-            From first call to site visit in under five minutes.
-          </h2>
-
-          <div style={{ display: 'flex', flexDirection: 'column' }}>
-            {HIW_STEPS.map((step, i) => (
-              <button
-                key={i}
-                onClick={() => setActive(i)}
-                style={{
-                  textAlign: 'left', background: 'transparent', border: 'none', cursor: 'pointer',
-                  padding: '20px 0',
-                  borderTop: '1px solid rgba(0,13,16,0.08)',
-                }}
-              >
-                <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
-                  <span style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: active === i ? '#bc7155' : '#8e8e95', flexShrink: 0, paddingTop: 2, transition: 'color 0.2s' }}>
-                    0{i + 1}
-                  </span>
-                  <div>
-                    <p style={{ fontFamily: F, fontSize: 17, fontWeight: active === i ? 700 : 400, color: active === i ? '#000d10' : '#8e8e95', margin: '0 0 6px', transition: 'all 0.2s', lineHeight: 1.3 }}>
-                      {step.title}
-                    </p>
-                    <AnimatePresence initial={false}>
-                      {active === i && (
-                        <motion.p
-                          key={i}
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
-                          style={{ fontFamily: F, fontSize: 15, color: '#8e8e95', lineHeight: 1.65, margin: 0 }}
-                        >
-                          {step.description}
-                        </motion.p>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                </div>
-              </button>
-            ))}
-            <div style={{ borderTop: '1px solid rgba(0,13,16,0.08)' }} />
-          </div>
-        </div>
-
-        {/* Right — laptop mockup */}
-        <div style={{ position: 'relative', width: '100%' }}>
-          {/* Lid */}
-          <div style={{
-            background: 'linear-gradient(180deg, #4A4A4C 0%, #3A3A3C 100%)',
-            borderRadius: '16px 16px 4px 4px',
-            padding: '10px 14px 0',
-            boxShadow: '0 30px 80px rgba(0,0,0,0.22), 0 8px 24px rgba(0,0,0,0.14)',
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
-              <div style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: '#2A2A2C', border: '1px solid rgba(255,255,255,0.08)' }} />
-            </div>
-            <div style={{ backgroundColor: '#F6F7FA', borderRadius: '6px 6px 0 0', overflow: 'hidden', aspectRatio: '16/9' }}>
-              <div style={{ backgroundColor: '#ECEEF3', padding: '6px 12px', display: 'flex', alignItems: 'center', gap: 8, borderBottom: '1px solid rgba(0,13,16,0.08)' }}>
-                <div style={{ display: 'flex', gap: 5 }}>
-                  {['#FF5F57','#FEBC2E','#28C840'].map(c => <div key={c} style={{ width: 9, height: 9, borderRadius: '50%', backgroundColor: c }} />)}
-                </div>
-                <div style={{ flex: 1, backgroundColor: '#FFFFFF', borderRadius: 5, padding: '3px 10px', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" rx="2" stroke="#8e8e95" strokeWidth="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="#8e8e95" strokeWidth="2"/></svg>
-                  <span style={{ fontFamily: 'monospace', fontSize: 9, color: '#8e8e95' }}>app.realcx.ai/dashboard</span>
-                </div>
-              </div>
-              <div style={{ display: 'flex', height: 'calc(100% - 29px)' }}>
-                <div style={{ width: 148, backgroundColor: '#000d10', display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-                  <div style={{ padding: '12px 14px 10px', borderBottom: '1px solid rgba(255,255,255,0.07)' }}>
-                    <span style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: '#ffffff', letterSpacing: '-0.03em' }}>realcx<span style={{ color: '#bc7155' }}>.ai</span></span>
-                  </div>
-                  <nav style={{ padding: '8px 0', display: 'flex', flexDirection: 'column', gap: 1, flex: 1 }}>
-                    {SIDEBAR_NAV.map((item, i) => (
-                      <div key={i} style={{
-                        display: 'flex', alignItems: 'center', gap: 8,
-                        padding: '6px 14px',
-                        backgroundColor: i === HIW_STEPS[active].activeNav ? 'rgba(188,113,85,0.12)' : 'transparent',
-                        borderLeft: i === HIW_STEPS[active].activeNav ? '2px solid #bc7155' : '2px solid transparent',
-                        color: i === HIW_STEPS[active].activeNav ? '#bc7155' : 'rgba(255,255,255,0.4)',
-                      }}>
-                        <span style={{ color: 'inherit', display: 'flex' }}>{item.icon}</span>
-                        <span style={{ fontFamily: F, fontSize: 11, color: 'inherit' }}>{item.label}</span>
-                      </div>
-                    ))}
-                  </nav>
-                  <div style={{ padding: '10px 14px', borderTop: '1px solid rgba(255,255,255,0.07)', display: 'flex', alignItems: 'center', gap: 7 }}>
-                    <div style={{ width: 22, height: 22, borderRadius: '50%', backgroundColor: 'rgba(188,113,85,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                      <span style={{ fontFamily: F, fontSize: 9, fontWeight: 700, color: '#bc7155' }}>SK</span>
-                    </div>
-                    <div>
-                      <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.75)', margin: 0, lineHeight: 1.2 }}>Suresh Kumar</p>
-                      <p style={{ fontFamily: F, fontSize: 9, color: 'rgba(255,255,255,0.35)', margin: 0 }}>Admin</p>
-                    </div>
-                  </div>
-                </div>
-                <div style={{ flex: 1, backgroundColor: '#FFFFFF', overflow: 'hidden' }}>
-                  <DashboardScreen step={active} />
-                </div>
-              </div>
-            </div>
-          </div>
-          <div style={{ height: 5, background: 'linear-gradient(180deg, #2A2A2C, #3A3A3C)', borderRadius: '0 0 2px 2px' }} />
-          <div style={{ background: 'linear-gradient(180deg, #3D3D3F 0%, #333335 100%)', borderRadius: '0 0 12px 12px', height: 28, position: 'relative', boxShadow: '0 4px 20px rgba(0,0,0,0.2)' }}>
-            <div style={{ position: 'absolute', bottom: 8, left: '50%', transform: 'translateX(-50%)', width: 80, height: 10, backgroundColor: 'rgba(0,0,0,0.25)', borderRadius: 4 }} />
-          </div>
-          <div style={{ height: 2, background: 'linear-gradient(90deg, transparent, rgba(0,0,0,0.12) 20%, rgba(0,0,0,0.12) 80%, transparent)', borderRadius: '0 0 50% 50%' }} />
-        </div>
-
-      </div>
     </section>
   )
 }
@@ -3010,7 +2720,6 @@ const FOOTER_NAV = [
     heading: 'Product',
     links: [
       { label: 'Features',      href: '#features'    },
-      { label: 'How it works',  href: '#how-it-works' },
       { label: 'Pricing',       href: '#pricing'      },
       { label: 'Integrations',  href: '#integrations' },
       { label: 'Voice Demo',    href: '#voice'        },
@@ -3632,23 +3341,13 @@ function FAQSection() {
 
 export default function Page() {
   const [timeElapsed, setTimeElapsed] = useState(false)
-  const [videoReady,  setVideoReady]  = useState(false)
 
   useEffect(() => {
     const t = setTimeout(() => setTimeElapsed(true), 2000)
     return () => clearTimeout(t)
   }, [])
 
-  useEffect(() => {
-    const vid = document.querySelector('video')
-    if (!vid) return
-    if (vid.readyState >= 3) { setVideoReady(true); return }
-    const handler = () => setVideoReady(true)
-    vid.addEventListener('canplay', handler)
-    return () => vid.removeEventListener('canplay', handler)
-  }, [])
-
-  const loaderVisible = !timeElapsed || !videoReady
+  const loaderVisible = !timeElapsed
 
   return (
     <>
@@ -3668,9 +3367,9 @@ export default function Page() {
 
       <main id="main-content">
         <HeroSection ready={!loaderVisible} />
+        <ScaleSection />
         <StatementSection />
         <StorySection />
-        <HowItWorksSectionLazy />
         <TelephonySection />
         <AIAgentSection />
         <VoiceSectionLazy />
