@@ -493,7 +493,7 @@ function HeroSection({ ready }: { ready: boolean }) {
   })
   const playerOp = useTransform(scrollY, (v: number) => {
     const p = Math.max(0, Math.min(1, v / (vh() * 0.5)))
-    return 0.15 + 0.85 * p
+    return p
   })
 
   return (
