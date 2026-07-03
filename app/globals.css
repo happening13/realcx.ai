@@ -68,7 +68,7 @@ html {
 body {
   background: var(--color-marble-white);
   color: var(--color-obsidian-ink);
-  font-family: var(--font-display);
+  font-family: 'HelveticaNowDisplay', var(--font-inter), 'Inter', 'Neue Haas Grotesk Display', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;

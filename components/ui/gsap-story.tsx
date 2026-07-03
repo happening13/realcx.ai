@@ -2,9 +2,8 @@
 
 import React, { useRef, useEffect } from 'react'
 import Image from 'next/image'
-import { StoryParticles } from './story-particles'
 
-const F = 'HelveticaNowDisplay, var(--font-inter), ui-sans-serif, system-ui, sans-serif'
+const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif"
 
 // ── Beat data ──────────────────────────────────────────────────────────────────
 
@@ -12,43 +11,68 @@ const BEATS = [
   {
     step:     '01',
     time:     '11:51 PM',
-    headline: 'A buyer sees your listing.',
-    body:     'They fill in an enquiry form at 11 PM. Your sales team has been offline for three hours.',
+    headline: 'Lead flood.',
+    body:     '100 enquiries arrive together. Your sales team is offline. Every single one needs an immediate response.',
     img:      '/Image 1.png',
   },
   {
     step:     '02',
     time:     '11:51:47 PM',
-    headline: 'realcx.ai calls within 60 seconds.',
-    body:     'A warm, human-sounding voice calls the buyer in their language and asks exactly the right questions.',
+    headline: 'AI instantly starts conversations.',
+    body:     'realcx.ai calls every lead within 60 seconds. Warm, human-sounding, in their language, at the same time.',
     img:      '/Image 4.png',
   },
   {
     step:     '03',
-    time:     '11:54 PM',
-    headline: 'Budget. Location. Timeline. Captured.',
-    body:     'The conversation qualifies the buyer in real time — intent detected, lead score assigned, CRM updated.',
-    img:      '/Image 2.png',
-  },
-  {
-    step:     '04',
     time:     '11:55 PM',
-    headline: 'A site visit booked before the workday begins.',
-    body:     'The buyer has a confirmed appointment. Your rep wakes up to a pre-qualified lead and a calendar invite.',
+    headline: 'Qualified buyers become site visits.',
+    body:     'Budget confirmed. Location matched. Calendar booked. Your team wakes up to a full pipeline.',
     img:      '/Image 5.png',
-  },
-  {
-    step:     '05',
-    time:     '11:58 PM',
-    headline: 'Confirmation. Location. Reminder. Sent.',
-    body:     'realcx.ai handles every follow-up automatically. The buyer wakes up with everything they need.',
-    img:      '/Image 6.png',
   },
 ]
 
 const N = BEATS.length
 
 // ── UI overlay cards ───────────────────────────────────────────────────────────
+
+const LEAD_FLOOD_NAMES = ['Rahul S.','Priya K.','Amit V.','Sneha R.','Vikram D.','Meera P.','Arjun T.','Kavita N.','Ravi M.','Deepa L.','Suresh B.','Anita J.','Kiran C.','Lakshmi G.','Mohan H.','Sunita I.','Rajan F.','Pooja E.','Anil D.','Usha C.']
+
+function OverlayLeadFlood() {
+  return (
+    <div style={{
+      background: 'rgba(4,12,16,0.88)', backdropFilter: 'blur(18px)',
+      WebkitBackdropFilter: 'blur(18px)',
+      border: '1px solid rgba(255,255,255,0.09)', borderRadius: 16,
+      padding: '20px 22px', width: 300,
+    }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+        <div>
+          <p style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.88)', margin: 0 }}>Incoming Enquiries</p>
+          <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.3)', margin: '2px 0 0' }}>11:51 PM · Project Launch</p>
+        </div>
+        <div style={{ background: 'rgba(188,113,85,0.12)', border: '1px solid rgba(188,113,85,0.25)', borderRadius: 99, padding: '3px 10px' }}>
+          <span style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: '#bc7155' }}>100</span>
+        </div>
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {LEAD_FLOOD_NAMES.slice(0,8).map((name, i) => (
+          <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '5px 0', borderBottom: i < 7 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 18, height: 18, borderRadius: '50%', backgroundColor: 'rgba(188,113,85,0.18)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ fontFamily: F, fontSize: 8, fontWeight: 700, color: '#bc7155' }}>{name[0]}</span>
+              </div>
+              <span style={{ fontFamily: F, fontSize: 11, color: 'rgba(255,255,255,0.65)' }}>{name}</span>
+            </div>
+            <span style={{ fontFamily: F, fontSize: 9, color: 'rgba(255,255,255,0.25)', whiteSpace: 'nowrap' }}>just now</span>
+          </div>
+        ))}
+      </div>
+      <div style={{ marginTop: 10, padding: '7px 10px', background: 'rgba(188,113,85,0.06)', border: '1px solid rgba(188,113,85,0.15)', borderRadius: 8, textAlign: 'center' }}>
+        <span style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.35)' }}>+92 more enquiries</span>
+      </div>
+    </div>
+  )
+}
 
 function OverlayLeadReceived() {
   return (
@@ -63,7 +87,7 @@ function OverlayLeadReceived() {
           <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347"/></svg>
         </div>
         <div>
-          <p style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.9)', margin: 0 }}>New Lead — WhatsApp</p>
+          <p style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: 'rgba(255,255,255,0.9)', margin: 0 }}>New Lead · WhatsApp</p>
           <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.35)', margin: '2px 0 0' }}>11:51 PM · just now</p>
         </div>
         <div style={{ marginLeft: 'auto', width: 7, height: 7, borderRadius: '50%', backgroundColor: '#22C55E', flexShrink: 0 }} />
@@ -137,7 +161,7 @@ function OverlayQualified() {
     { label: 'Budget',   value: '₹1.5 Crore'        },
     { label: 'Location', value: 'Whitefield'         },
     { label: 'Timeline', value: 'Ready to move in'   },
-    { label: 'Type',     value: '3BHK — Self-use'    },
+    { label: 'Type',     value: '3BHK · Self-use'    },
   ]
   return (
     <div style={{
@@ -270,7 +294,7 @@ function OverlayWhatsApp() {
             </div>
             <div style={{ flex: 1 }}>
               <p style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: 'rgba(255,255,255,0.88)', margin: '0 0 2px' }}>Calendar Invite</p>
-              <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.45)', margin: '0 0 5px' }}>Site Visit — Skyline Residences</p>
+              <p style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.45)', margin: '0 0 5px' }}>Site Visit · Skyline Residences</p>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
                 <span style={{ fontFamily: F, fontSize: 10, color: 'rgba(255,255,255,0.35)' }}>11:57 PM</span>
                 <DoubleTick />
@@ -295,20 +319,19 @@ function OverlayWhatsApp() {
   )
 }
 
-const OVERLAYS = [OverlayLeadReceived, OverlayAICalling, OverlayQualified, OverlaySiteVisit, OverlayWhatsApp]
+const OVERLAYS = [OverlayLeadFlood, OverlayAICalling, OverlaySiteVisit]
 
 // ── Qualification signals — data for the persistent panel ─────────────────────
 
 const QUAL_SIGNALS = [
   { label: 'Buyer Intent',  sub: 'Property Purchase',  threshold: 0.06 },
-  { label: 'Budget',        sub: '₹1.5 Crore',         threshold: 1.45 },
-  { label: 'Location',      sub: 'Whitefield',          threshold: 2.10 },
-  { label: 'Timeline',      sub: 'Ready to move in',    threshold: 2.52 },
-  { label: 'Site Visit',    sub: 'Sat, 11 AM — Booked', threshold: 3.30 },
+  { label: 'Budget',        sub: '₹1.5 Crore',         threshold: 0.80 },
+  { label: 'Location',      sub: 'Whitefield',          threshold: 1.20 },
+  { label: 'Site Visit',    sub: 'Sat, 11 AM · Booked', threshold: 1.70 },
 ]
 
-// Score at each beat boundary: 12 → 38 → 67 → 92 → 92
-const SCORE_STOPS = [12, 38, 67, 92, 92]
+// Score at each beat boundary: 12 → 67 → 92
+const SCORE_STOPS = [12, 67, 92]
 
 // ─── StorySection ─────────────────────────────────────────────────────────────
 
@@ -352,22 +375,20 @@ export function StorySection() {
           tl.to(imgs[0], { scale: 1, duration: 1.4, ease: 'power1.inOut' }, 0)
 
           for (let i = 0; i < N - 1; i++) {
-            // ── Text: outgoing starts fading early so it lingers at ~50%
-            //    opacity as the next panel begins arriving — no hard cut
-            tl.to(texts[i],       { opacity: 0, y: -12, duration: 0.50, ease: 'power1.inOut' }, i + 0.18)
-            tl.fromTo(texts[i+1], { opacity: 0, y: 20 },
-                                  { opacity: 1, y: 0,   duration: 0.44, ease: 'power2.out'   }, i + 0.42)
+            // Text out — completes at i+0.50. Text in starts at i+0.52 (no overlap)
+            tl.to(texts[i],       { opacity: 0, y: -10, duration: 0.28, ease: 'power2.in'  }, i + 0.22)
+            tl.fromTo(texts[i+1], { opacity: 0, y: 14 },
+                                  { opacity: 1, y: 0,   duration: 0.30, ease: 'power2.out' }, i + 0.52)
 
-            // ── Images: long dissolve window, gentle Ken Burns
-            //    Background shifts before text, leading the narrative change
-            tl.to(imgs[i],       { opacity: 0, scale: 1.01, duration: 0.62, ease: 'power1.inOut' }, i + 0.20)
-            tl.fromTo(imgs[i+1], { opacity: 0, scale: 1.04 },
-                                  { opacity: 1, scale: 1,    duration: 0.82, ease: 'power1.out'  }, i + 0.28)
+            // Images can overlap slightly — both fading simultaneously is fine
+            tl.to(imgs[i],       { opacity: 0, scale: 1.01, duration: 0.34, ease: 'power2.in'  }, i + 0.24)
+            tl.fromTo(imgs[i+1], { opacity: 0, scale: 1.02 },
+                                  { opacity: 1, scale: 1,    duration: 0.40, ease: 'power2.out' }, i + 0.34)
 
-            // ── Overlays: settle after headline, minimal travel
-            tl.to(overlays[i],       { opacity: 0, y: -8,  duration: 0.40, ease: 'power1.inOut' }, i + 0.22)
-            tl.fromTo(overlays[i+1], { opacity: 0, y: 16 },
-                                      { opacity: 1, y: 0,  duration: 0.46, ease: 'power2.out'   }, i + 0.56)
+            // Overlays: out then in, clean gap
+            tl.to(overlays[i],       { opacity: 0, y: -6,  duration: 0.22, ease: 'power2.in'  }, i + 0.26)
+            tl.fromTo(overlays[i+1], { opacity: 0, y: 10 },
+                                      { opacity: 1, y: 0,  duration: 0.28, ease: 'power2.out' }, i + 0.60)
           }
 
           // WhatsApp messages — scrub-driven stagger within beat 5
@@ -477,9 +498,6 @@ export function StorySection() {
         <p style={{ position: 'absolute', top: 36, left: 52, zIndex: 10, fontFamily: F, fontSize: 10, fontWeight: 600, color: 'rgba(255,255,255,0.28)', letterSpacing: '0.16em', textTransform: 'uppercase', margin: 0 }}>
           A Lead. In Real Time.
         </p>
-
-        {/* Particle scene — above gradients, below content */}
-        <StoryParticles outerRef={outerRef} />
 
         {/* ── Content grid ── */}
         <div style={{

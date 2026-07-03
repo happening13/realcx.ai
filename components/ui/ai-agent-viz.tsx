@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect } from 'react'
 
-const F = 'HelveticaNowDisplay, var(--font-inter), ui-sans-serif, system-ui, sans-serif'
+const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif"
 
 const NODES = [
   { label: 'Buyer Intent',  sub: 'Property Purchase' },

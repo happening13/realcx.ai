@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
-const F = 'HelveticaNowDisplay, var(--font-inter), ui-sans-serif, system-ui, sans-serif'
+const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif"
 
 const TOTAL_STEPS = 4
 
@@ -40,15 +40,13 @@ function computeMetrics(answers: (number | null)[]) {
   const siteVisitLift  = [22, 31, 37, 48][a0]
   const qualifiedLift  = [18, 24, 28, 35][a0]
   const convMultiplier = [2, 3, 5, 8][a1]
-  const savingsBase    = [8, 14, 18, 26][a2]
-  const repMultiplier  = [0.7, 1, 1.3, 1.6][a1]
-  const annualSavings  = Math.round(savingsBase * repMultiplier)
+  const savingsPct = [18, 28, 35, 45][a2] + [0, 5, 8, 12][a1]
 
   return [
     { prefix: '+',  target: siteVisitLift, suffix: '%', label: 'More Site Visits' },
     { prefix: '+',  target: qualifiedLift, suffix: '%', label: 'More Qualified Buyers' },
     { prefix: '',   target: convMultiplier, suffix: 'x', label: 'More Conversations Handled' },
-    { prefix: '₹',  target: annualSavings, suffix: 'L', label: 'Potential Annual Savings' },
+    { prefix: '',   target: savingsPct,    suffix: '%', label: 'Potential Sales Cost Savings' },
   ]
 }
 
@@ -88,9 +86,9 @@ const inputStyle: React.CSSProperties = {
   fontFamily: F,
   fontSize: 17,
   fontWeight: 400,
-  color: '#ffffff',
-  backgroundColor: 'rgba(255,255,255,0.04)',
-  border: '1px solid rgba(255,255,255,0.1)',
+  color: '#000d10',
+  backgroundColor: 'rgba(0,13,16,0.03)',
+  border: '1px solid rgba(0,13,16,0.08)',
   borderRadius: 0,
   padding: '16px 18px',
   width: '100%',
@@ -100,11 +98,11 @@ const inputStyle: React.CSSProperties = {
 
 function handleInputFocus(e: React.FocusEvent<HTMLInputElement>) {
   e.currentTarget.style.borderColor = 'rgba(188,113,85,0.5)'
-  e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)'
+  e.currentTarget.style.backgroundColor = 'rgba(0,13,16,0.06)'
 }
 function handleInputBlur(e: React.FocusEvent<HTMLInputElement>) {
-  e.currentTarget.style.borderColor = 'rgba(255,255,255,0.1)'
-  e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.04)'
+  e.currentTarget.style.borderColor = 'rgba(0,13,16,0.08)'
+  e.currentTarget.style.backgroundColor = 'rgba(0,13,16,0.03)'
 }
 
 // ─── Results screen ───────────────────────────────────────────────────────────
@@ -165,10 +163,10 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
         </p>
         <h2 style={{
           fontFamily: F, fontSize: 'clamp(2rem, 3.6vw, 3rem)', fontWeight: 700,
-          color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.08,
+          color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.08,
           margin: '0 0 24px',
         }}>
-          Based on your responses, here is the projected impact.
+          Based on your responses, <span style={{ color: '#bc7155' }}>here is the projected impact.</span>
         </h2>
         <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0, maxWidth: 640 }}>
           A personalized ROI estimate and pricing recommendation based on your lead volume and sales process.
@@ -186,7 +184,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
               transition={{ duration: 0.65, ease: [0.25, 1, 0.5, 1], delay: 0.15 + i * 0.09 }}
               style={{
                 padding: '44px 28px 40px',
-                borderRight: i < 3 ? '1px solid rgba(255,255,255,0.08)' : 'none',
+                borderRight: i < 3 ? '1px solid rgba(0,13,16,0.08)' : 'none',
               }}
             >
               <p style={{
@@ -205,7 +203,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                 fontFamily: F,
                 fontSize: 13,
                 fontWeight: 600,
-                color: '#ffffff',
+                color: '#000d10',
                 letterSpacing: '0.06em',
                 textTransform: 'uppercase',
                 margin: 0,
@@ -237,7 +235,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                 <div>
                   <h3 style={{
                     fontFamily: F, fontSize: 'clamp(1.35rem, 2.2vw, 1.75rem)', fontWeight: 700,
-                    color: '#ffffff', letterSpacing: '-0.015em', lineHeight: 1.2,
+                    color: '#000d10', letterSpacing: '-0.015em', lineHeight: 1.2,
                     margin: '0 0 12px',
                   }}>
                     Get Your Detailed Pricing Plan
@@ -261,7 +259,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
                           <path d="M3 7l2.5 2.5L11 4" stroke="#bc7155" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
                         </svg>
-                        <span style={{ fontFamily: F, fontSize: 17, color: 'rgba(255,255,255,0.6)', lineHeight: 1.5 }}>
+                        <span style={{ fontFamily: F, fontSize: 17, color: 'rgba(0,13,16,0.6)', lineHeight: 1.5 }}>
                           {d}
                         </span>
                       </motion.div>
@@ -270,14 +268,15 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
 
                   <button
                     onClick={onRestart}
+                    aria-label="Retake assessment"
                     style={{
-                      fontFamily: F, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.3)',
+                      fontFamily: F, fontSize: 15, fontWeight: 500, color: 'rgba(0,13,16,0.3)',
                       background: 'none', border: 'none', cursor: 'pointer', padding: 0,
                       display: 'flex', alignItems: 'center', gap: 6,
                       transition: 'color 0.2s', marginTop: 32,
                     }}
-                    onMouseEnter={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.6)' }}
-                    onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.3)' }}
+                    onMouseEnter={e => { e.currentTarget.style.color = '#000d10' }}
+                    onMouseLeave={e => { e.currentTarget.style.color = 'rgba(0,13,16,0.3)' }}
                   >
                     <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                       <path d="M8.5 3L4.5 7L8.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -290,7 +289,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div>
                     <label style={{
-                      fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.35)',
+                      fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
                       letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
                     }}>
                       Work Email <span style={{ color: '#bc7155' }}>*</span>
@@ -310,7 +309,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                     <div>
                       <label style={{
-                        fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.35)',
+                        fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
                         letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
                       }}>
                         Name
@@ -327,7 +326,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                     </div>
                     <div>
                       <label style={{
-                        fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.35)',
+                        fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
                         letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
                       }}>
                         Company
@@ -378,7 +377,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                   </button>
 
                   <p style={{
-                    fontFamily: F, fontSize: 13, color: 'rgba(255,255,255,0.22)', lineHeight: 1.5,
+                    fontFamily: F, fontSize: 13, color: 'rgba(0,13,16,0.22)', lineHeight: 1.5,
                     margin: '4px 0 0',
                   }}>
                     No spam. Unsubscribe anytime.
@@ -421,7 +420,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
               <div>
                 <h3 style={{
                   fontFamily: F, fontSize: 'clamp(1.35rem, 2.2vw, 1.75rem)', fontWeight: 700,
-                  color: '#ffffff', letterSpacing: '-0.015em', lineHeight: 1.2,
+                  color: '#000d10', letterSpacing: '-0.015em', lineHeight: 1.2,
                   margin: '0 0 10px',
                 }}>
                   Pricing Plan On The Way
@@ -437,15 +436,15 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
               <div style={{
                 display: 'flex', alignItems: 'center', gap: 8, marginTop: 8,
                 padding: '10px 20px',
-                backgroundColor: 'rgba(255,255,255,0.03)',
-                border: '1px solid rgba(255,255,255,0.06)',
+                backgroundColor: 'rgba(0,13,16,0.03)',
+                border: '1px solid rgba(0,13,16,0.06)',
                 borderRadius: 1000,
               }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-                  <rect x="1" y="3" width="12" height="9" rx="1.5" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2"/>
-                  <path d="M1 4.5L7 8.5L13 4.5" stroke="rgba(255,255,255,0.3)" strokeWidth="1.2"/>
+                  <rect x="1" y="3" width="12" height="9" rx="1.5" stroke="rgba(0,13,16,0.3)" strokeWidth="1.2"/>
+                  <path d="M1 4.5L7 8.5L13 4.5" stroke="rgba(0,13,16,0.3)" strokeWidth="1.2"/>
                 </svg>
-                <span style={{ fontFamily: F, fontSize: 14, color: 'rgba(255,255,255,0.4)' }}>
+                <span style={{ fontFamily: F, fontSize: 14, color: 'rgba(0,13,16,0.4)' }}>
                   Sent to {email}
                 </span>
               </div>
@@ -496,7 +495,7 @@ export default function PricingSection() {
   }, [])
 
   return (
-    <section id="pricing" style={{ backgroundColor: '#0f0f1c', padding: '120px 2rem' }}>
+    <section id="pricing" style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
 
         <AnimatePresence mode="wait">
@@ -511,8 +510,9 @@ export default function PricingSection() {
                 <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 16px' }}>
                   Custom Pricing
                 </p>
-                <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.2vw, 2.75rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 16px' }}>
-                  See what realcx.ai would save your sales team.
+                <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.2vw, 2.75rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 16px' }}>
+                  See what realcx.ai could do{' '}
+                  <span style={{ color: '#bc7155' }}>for your sales team.</span>
                 </h2>
                 <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0 }}>
                   Answer a few questions and receive a personalized ROI estimate based on your lead volume and sales process.
@@ -522,20 +522,21 @@ export default function PricingSection() {
               {/* Progress indicator */}
               <div style={{ marginBottom: 48 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                  <p style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: 'rgba(255,255,255,0.5)', margin: 0, letterSpacing: '0.01em' }}>
+                  <p style={{ fontFamily: F, fontSize: 15, fontWeight: 600, color: 'rgba(0,13,16,0.5)', margin: 0, letterSpacing: '0.01em' }}>
                     Step {step + 1} of {TOTAL_STEPS}
                   </p>
                   {step > 0 && (
                     <button
                       onClick={goBack}
+                      aria-label="Go back to previous step"
                       style={{
-                        fontFamily: F, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.4)',
+                        fontFamily: F, fontSize: 15, fontWeight: 500, color: 'rgba(0,13,16,0.4)',
                         background: 'none', border: 'none', cursor: 'pointer', padding: 0,
                         display: 'flex', alignItems: 'center', gap: 6,
                         transition: 'color 0.2s',
                       }}
-                      onMouseEnter={e => { e.currentTarget.style.color = '#ffffff' }}
-                      onMouseLeave={e => { e.currentTarget.style.color = 'rgba(255,255,255,0.4)' }}
+                      onMouseEnter={e => { e.currentTarget.style.color = '#000d10' }}
+                      onMouseLeave={e => { e.currentTarget.style.color = 'rgba(0,13,16,0.4)' }}
                     >
                       <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                         <path d="M8.5 3L4.5 7L8.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -552,7 +553,7 @@ export default function PricingSection() {
                         flex: 1,
                         height: 3,
                         borderRadius: 2,
-                        backgroundColor: i <= step ? '#bc7155' : 'rgba(255,255,255,0.08)',
+                        backgroundColor: i <= step ? '#bc7155' : 'rgba(0,13,16,0.08)',
                         transition: 'background-color 0.4s ease',
                       }}
                     />
@@ -571,7 +572,7 @@ export default function PricingSection() {
                 >
                   <h3 style={{
                     fontFamily: F, fontSize: 'clamp(1.35rem, 2.2vw, 1.75rem)', fontWeight: 600,
-                    color: '#ffffff', letterSpacing: '-0.015em', lineHeight: 1.2,
+                    color: '#000d10', letterSpacing: '-0.015em', lineHeight: 1.2,
                     margin: current.insight ? '0 0 14px' : '0 0 36px',
                   }}>
                     {current.question}
@@ -579,7 +580,7 @@ export default function PricingSection() {
 
                   {current.insight && (
                     <p style={{
-                      fontFamily: F, fontSize: 17, color: 'rgba(255,255,255,0.38)', lineHeight: 1.61,
+                      fontFamily: F, fontSize: 17, color: 'rgba(0,13,16,0.38)', lineHeight: 1.61,
                       margin: '0 0 36px', maxWidth: 620,
                     }}>
                       {current.insight}
@@ -594,16 +595,18 @@ export default function PricingSection() {
                         <button
                           key={opt}
                           onClick={() => selectOption(i)}
+                          aria-label={opt}
+                          aria-pressed={isSelected}
                           style={{
                             position: 'relative',
                             fontFamily: F,
-                            fontSize: 20,
+                            fontSize: 18,
                             fontWeight: 600,
-                            color: isSelected ? '#ffffff' : 'rgba(255,255,255,0.72)',
-                            backgroundColor: isSelected ? 'rgba(188,113,85,0.12)' : 'rgba(255,255,255,0.03)',
-                            border: `1.5px solid ${isSelected ? '#bc7155' : 'rgba(255,255,255,0.08)'}`,
+                            color: isSelected ? '#000d10' : 'rgba(0,13,16,0.65)',
+                            backgroundColor: isSelected ? 'rgba(188,113,85,0.06)' : '#ffffff',
+                            border: `1.5px solid ${isSelected ? '#bc7155' : 'rgba(0,13,16,0.1)'}`,
                             borderRadius: 0,
-                            padding: '44px 28px',
+                            padding: '40px 28px',
                             cursor: 'pointer',
                             textAlign: 'left',
                             transition: 'all 0.22s cubic-bezier(0.25, 1, 0.5, 1)',
@@ -611,29 +614,30 @@ export default function PricingSection() {
                             display: 'flex',
                             flexDirection: 'column',
                             gap: 14,
+                            boxShadow: isSelected ? 'none' : '0 1px 4px rgba(0,13,16,0.04)',
                           }}
                           onMouseEnter={e => {
                             if (!isSelected) {
-                              e.currentTarget.style.borderColor = 'rgba(188,113,85,0.5)'
-                              e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.05)'
-                              e.currentTarget.style.color = '#ffffff'
+                              e.currentTarget.style.borderColor = 'rgba(188,113,85,0.4)'
+                              e.currentTarget.style.backgroundColor = 'rgba(188,113,85,0.03)'
+                              e.currentTarget.style.color = '#000d10'
                             }
                           }}
                           onMouseLeave={e => {
                             if (!isSelected) {
-                              e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)'
-                              e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.03)'
-                              e.currentTarget.style.color = 'rgba(255,255,255,0.72)'
+                              e.currentTarget.style.borderColor = 'rgba(0,13,16,0.1)'
+                              e.currentTarget.style.backgroundColor = '#ffffff'
+                              e.currentTarget.style.color = 'rgba(0,13,16,0.65)'
                             }
                           }}
                           onFocus={e => { e.currentTarget.style.borderColor = 'rgba(188,113,85,0.5)' }}
-                          onBlur={e => { if (!isSelected) e.currentTarget.style.borderColor = 'rgba(255,255,255,0.08)' }}
+                          onBlur={e => { if (!isSelected) e.currentTarget.style.borderColor = 'rgba(0,13,16,0.08)' }}
                         >
                           <span style={{
                             width: 22,
                             height: 22,
                             borderRadius: '50%',
-                            border: `1.5px solid ${isSelected ? '#bc7155' : 'rgba(255,255,255,0.2)'}`,
+                            border: `1.5px solid ${isSelected ? '#bc7155' : 'rgba(0,13,16,0.12)'}`,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -706,7 +710,7 @@ export default function PricingSection() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.2, duration: 0.4 }}
-                  style={{ fontFamily: F, fontSize: 'clamp(1.25rem, 2vw, 1.5rem)', fontWeight: 600, color: '#ffffff', letterSpacing: '-0.015em', margin: '0 0 10px' }}
+                  style={{ fontFamily: F, fontSize: 'clamp(1.25rem, 2vw, 1.5rem)', fontWeight: 600, color: '#000d10', letterSpacing: '-0.015em', margin: '0 0 10px' }}
                 >
                   Calculating your ROI estimate
                 </motion.p>
@@ -714,13 +718,13 @@ export default function PricingSection() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.5, duration: 0.4 }}
-                  style={{ fontFamily: F, fontSize: 17, color: 'rgba(255,255,255,0.38)', margin: 0 }}
+                  style={{ fontFamily: F, fontSize: 17, color: 'rgba(0,13,16,0.38)', margin: 0 }}
                 >
                   Analyzing lead volume, team capacity, and response patterns
                 </motion.p>
               </div>
 
-              <div style={{ width: 240, height: 3, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.06)', overflow: 'hidden' }}>
+              <div style={{ width: 240, height: 3, borderRadius: 2, backgroundColor: 'rgba(0,13,16,0.06)', overflow: 'hidden' }}>
                 <motion.div
                   initial={{ width: '0%' }}
                   animate={{ width: '100%' }}

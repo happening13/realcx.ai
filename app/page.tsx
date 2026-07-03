@@ -5,17 +5,15 @@ import { useRef, useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence, useScroll, useTransform, useInView } from 'framer-motion'
 import Image from 'next/image'
 import dynamic from 'next/dynamic'
-import { LumaSpin } from '@/components/ui/luma-spin'
-import IntegrationHero from '@/components/ui/integration-hero'
-import { WorldMap } from '@/components/ui/map'
-import { AIAgentViz } from '@/components/ui/ai-agent-viz'
-import { StorySection, PunchlineScrub } from '@/components/ui/gsap-story'
+import { StorySection } from '@/components/ui/gsap-story'
 
+const LumaSpinLazy          = dynamic(() => import('@/components/ui/luma-spin').then(m => ({ default: m.LumaSpin })))
+const IntegrationHeroLazy   = dynamic(() => import('@/components/ui/integration-hero'))
 const VoiceSectionLazy      = dynamic(() => import('@/components/sections/voice-section'))
 const PricingSectionLazy    = dynamic(() => import('@/components/sections/pricing-section'))
 const FAQSectionLazy        = dynamic(() => import('@/components/sections/faq-section'))
 
-const F = 'HelveticaNowDisplay, var(--font-inter), ui-sans-serif, system-ui, sans-serif'
+const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif"
 
 // ─── Loader ───────────────────────────────────────────────────────────────────
 
@@ -42,7 +40,7 @@ function Loader() {
         <span style={{ color: '#fff' }}>realcx</span>
         <span style={{ color: '#bc7155' }}>.ai</span>
       </motion.div>
-      <LumaSpin color="rgba(255,255,255,0.75)" />
+      <LumaSpinLazy color="rgba(255,255,255,0.75)" />
     </motion.div>
   )
 }
@@ -50,7 +48,7 @@ function Loader() {
 // ─── Navbar ───────────────────────────────────────────────────────────────────
 
 const NAV_LINKS = [
-  { label: 'Features',     href: '#features'     },
+  { label: 'Capability',   href: '#capability'    },
   { label: 'Pricing',      href: '#pricing'       },
   { label: 'FAQ',          href: '#faq'           },
   { label: 'Contact',      href: '#contact'       },
@@ -216,6 +214,7 @@ function CallPlayer({ playing, onToggle, visibleMessages }: {
         {/* Play call button */}
         <button
           onClick={onToggle}
+          aria-label={playing ? 'Pause call demo' : 'Play call demo'}
           style={{
             display: 'flex', alignItems: 'center', gap: 8,
             fontFamily: F, fontSize: 14, fontWeight: 700, color: '#000d10',
@@ -286,6 +285,7 @@ function CallPlayer({ playing, onToggle, visibleMessages }: {
             >
               <button
                 onClick={onToggle}
+                aria-label={playing ? 'Pause call' : 'Play call'}
                 style={{
                   width: 72, height: 72,
                   borderRadius: '50%',
@@ -396,6 +396,7 @@ function CallPlayer({ playing, onToggle, visibleMessages }: {
                 </div>
                 <button
                   onClick={onToggle}
+                  aria-label={playing ? 'Pause' : 'Resume'}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 6,
                     fontFamily: F, fontSize: 12, fontWeight: 600, color: playing ? '#bc7155' : 'rgba(0,13,16,0.5)',
@@ -567,7 +568,7 @@ function HeroSection({ ready }: { ready: boolean }) {
                     textDecoration: 'none', display: 'inline-block',
                     transition: 'opacity 0.2s',
                   }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.88' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
                   onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
                 >
                   Book a Demo
@@ -717,6 +718,10 @@ function LiveCallFeed() {
 
   useEffect(() => {
     if (!inView) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setActiveCount(CALL_FEED_DATA.length)
+      return
+    }
     let count = 0
     const interval = setInterval(() => {
       count++
@@ -799,137 +804,103 @@ function LiveCallFeed() {
 }
 
 function ScaleSection() {
+  const [leads, setLeads] = useState(300)
+  const ref = useRef<HTMLDivElement>(null)
+  const inView = useInView(ref, { once: true, margin: '-60px' })
+
+  // Comparison derived from enquiry volume
+  const humanAnswered   = Math.min(leads, 5 * 3)             // 5 reps × 3 calls/hour
+  const aiAnswered      = leads
+  const humanQualified  = Math.round(humanAnswered * 0.30)
+  const aiQualified     = Math.round(aiAnswered * 0.35)
+  const humanVisits     = Math.round(humanQualified * 0.55)
+  const aiVisits        = Math.round(aiQualified * 0.62)
+
   return (
     <section style={{ backgroundColor: '#0f0f1c', padding: '120px 2rem' }}>
-      <div className="rr-roi-cols" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 72, alignItems: 'center' }}>
+      <div ref={ref} style={{ maxWidth: 1200, margin: '0 auto' }}>
 
-        {/* Left — copy */}
-        <div>
-          <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            Built for Scale
-          </p>
-          <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.4vw, 2.75rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.12, margin: '0 0 24px' }}>
-            When 120 buyers enquire at once, your sales team can't call them all.
-            <span style={{ display: 'block', color: '#bc7155', marginTop: 8 }}>realcx.ai can.</span>
-          </h2>
-          <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0 }}>
-            Hundreds of enquiries can arrive within minutes during a launch. realcx.ai calls every lead instantly, qualifies them, and books site visits while your team focuses on closing.
-          </p>
-        </div>
+        {/* Left copy + Right comparison side by side */}
+        <div className="rr-roi-cols" style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 72, alignItems: 'center' }}>
 
-        {/* Right — live call feed */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
-          style={{
-            backgroundColor: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.07)',
-            overflow: 'hidden',
-          }}
-        >
-          <LiveCallFeed />
-        </motion.div>
-
-      </div>
-    </section>
-  )
-}
-
-// ─── Bento section ────────────────────────────────────────────────────────────
-
-
-const FEATURE_CARDS = [
-  {
-    title: 'Your best sales rep never sleeps.',
-    body: 'Every lead, every enquiry, every hour, called, qualified, and followed up automatically.',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000d10" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14.5"/>
-      </svg>
-    ),
-  },
-  {
-    title: 'The call starts it. WhatsApp finishes it.',
-    body: 'Confirmation, brochure, directions, reminders, sent automatically.',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000d10" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
-        <polyline points="9 11 12 14 17 9"/>
-      </svg>
-    ),
-  },
-  {
-    title: 'More site visits from the same leads.',
-    body: 'Not more budget. Not more headcount. Just faster follow-up.',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000d10" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>
-      </svg>
-    ),
-  },
-  {
-    title: 'Enterprise-grade calling infrastructure.',
-    body: 'Carrier-grade reliability. Scales from 10 to 10,000 calls a day without a missed connection.',
-    icon: (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000d10" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="2" y="3" width="20" height="14" rx="2"/>
-        <line x1="8" y1="21" x2="16" y2="21"/>
-        <line x1="12" y1="17" x2="12" y2="21"/>
-      </svg>
-    ),
-  },
-]
-
-function BentoSection() {
-  return (
-    <section id="features" style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-
-        {/* Two-col: editorial left + 2×2 cards right */}
-        <div className="rr-bento-cols" style={{ display: 'grid', gridTemplateColumns: '2fr 3fr', gap: 80, alignItems: 'start', marginBottom: 72 }}>
-
-          {/* Left — sticky editorial */}
-          <div style={{ position: 'sticky', top: 120 }}>
+          {/* Left — copy */}
+          <div>
             <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-              Features
+              Built for Scale
             </p>
-            <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.2vw, 2.75rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 28px' }}>
-              Everything your sales team needs.<br />Without adding to it.
+            <h2 style={{ fontFamily: F, fontSize: 'clamp(2.2rem, 4vw, 3.25rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 24px' }}>
+              Answer Everyone.
+              <span style={{ display: 'block', color: '#bc7155', marginTop: 8 }}>Instantly.</span>
             </h2>
-            <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 16px' }}>
-              realcx.ai handles the first call, qualification, follow-up, and booking, in the languages your leads actually speak.
-            </p>
-            <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', lineHeight: 1.61, margin: 0 }}>
-              Your team walks in to pre-qualified leads, confirmed site visits, and a CRM that&apos;s already updated.
+            <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0 }}>
+              On a launch day, your project can receive hundreds of enquiries within the same hour. Your sales team handles a handful. realcx.ai starts a conversation with every single one — instantly, in their language, without a queue.
             </p>
           </div>
 
-          {/* Right — card grid (2×2 + full-width 5th) */}
-          <div className="rr-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '52px 48px' }}>
-            {FEATURE_CARDS.map((card, i) => (
-              <div key={card.title} style={i === 4 ? { gridColumn: '1 / 3', borderTop: '1px solid rgba(0,13,16,0.08)', paddingTop: 52 } : {}}>
-                <div style={{
-                  width: 68, height: 68,
-                  border: '1.5px dashed rgba(0,13,16,0.2)',
-                  borderRadius: 14,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  marginBottom: 24,
-                }}>
-                  {card.icon}
+          {/* Right — comparison */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.6, delay: 0.1, ease: [0.25, 1, 0.5, 1] }}
+            style={{ padding: '0 0 0 48px' }}
+          >
+            {/* Slider */}
+            <div style={{ marginBottom: 48, paddingBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 20 }}>
+                <div>
+                  <p style={{ fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 6px' }}>
+                    Monthly Enquiries
+                  </p>
+                  <p style={{ fontFamily: F, fontSize: 'clamp(2.4rem, 4vw, 3.5rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.04em', lineHeight: 1, margin: 0, fontVariantNumeric: 'tabular-nums' }}>
+                    {leads.toLocaleString('en-IN')}
+                  </p>
                 </div>
-                <h3 style={{ fontFamily: F, fontSize: 20, fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.2, margin: '0 0 10px' }}>
-                  {card.title}
-                </h3>
-                <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', lineHeight: 1.61, margin: 0, maxWidth: i === 4 ? 560 : undefined }}>
-                  {card.body}
-                </p>
+              </div>
+              <div style={{ position: 'relative' }}>
+                <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, height: 4, transform: 'translateY(-50%)', borderRadius: 2, pointerEvents: 'none', background: `linear-gradient(90deg, #bc7155 ${((leads - 50) / 1950) * 100}%, rgba(255,255,255,0.08) ${((leads - 50) / 1950) * 100}%)` }} />
+                <input type="range" min={50} max={2000} step={50} value={leads} onChange={e => setLeads(Number(e.target.value))} className="rr-slider" style={{ position: 'relative', zIndex: 1, background: 'transparent' }} />
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8 }}>
+                <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>50</span>
+                <span style={{ fontFamily: F, fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>2,000</span>
+              </div>
+            </div>
+
+            {/* Comparison — header row */}
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 0, marginBottom: 4 }}>
+              <div />
+              <p style={{ fontFamily: F, fontSize: 11, fontWeight: 600, color: 'rgba(255,255,255,0.25)', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 16px', textAlign: 'right' }}>Sales Team</p>
+              <p style={{ fontFamily: F, fontSize: 11, fontWeight: 600, color: '#bc7155', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 16px', textAlign: 'right' }}>realcx.ai</p>
+            </div>
+
+            {/* Comparison rows */}
+            {[
+              { label: 'Enquiries answered', human: humanAnswered.toLocaleString('en-IN'), ai: aiAnswered.toLocaleString('en-IN') },
+              { label: 'Qualified buyers',   human: humanQualified.toLocaleString('en-IN'), ai: aiQualified.toLocaleString('en-IN') },
+              { label: 'Site visits booked', human: humanVisits.toLocaleString('en-IN'),    ai: aiVisits.toLocaleString('en-IN') },
+              { label: 'Avg. response time', human: '2–4 hours',                            ai: '< 60 sec' },
+            ].map((row, i) => (
+              <div key={row.label} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 0, padding: '20px 0', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+                <p style={{ fontFamily: F, fontSize: 15, fontWeight: 500, color: 'rgba(255,255,255,0.5)', margin: 0, alignSelf: 'center' }}>{row.label}</p>
+                <p style={{ fontFamily: F, fontSize: 17, fontWeight: 600, color: 'rgba(255,255,255,0.22)', margin: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums', alignSelf: 'center', textDecoration: 'line-through', textDecorationColor: 'rgba(255,255,255,0.12)' }}>{row.human}</p>
+                <p style={{ fontFamily: F, fontSize: 17, fontWeight: 700, color: '#ffffff', margin: 0, textAlign: 'right', fontVariantNumeric: 'tabular-nums', alignSelf: 'center' }}>{row.ai}</p>
               </div>
             ))}
-          </div>
-        </div>
 
+            <div style={{ marginTop: 48 }}>
+              <a
+                href="#contact"
+                style={{ fontFamily: F, fontSize: 17, fontWeight: 700, backgroundColor: '#bc7155', color: '#ffffff', padding: '15px 32px', borderRadius: 1000, textDecoration: 'none', display: 'inline-block', transition: 'opacity 0.2s' }}
+                onMouseEnter={e => { e.currentTarget.style.opacity = '0.85' }}
+                onMouseLeave={e => { e.currentTarget.style.opacity = '1' }}
+              >
+                Get Your Custom Proposal
+              </a>
+            </div>
+          </motion.div>
+
+        </div>
       </div>
     </section>
   )
@@ -971,320 +942,7 @@ const VOICE_DEMOS: Record<string, VoiceDemo> = {
 
 const DEMO_KEYS = Object.keys(VOICE_DEMOS)
 
-const VOICE_FEATURES = [
-  { label: 'Natural Pauses',                  desc: 'Breathes like a person. Silence lands where it should.' },
-  { label: 'Interruptions & Turn Taking',     desc: 'Listens when cut off. Picks up the thread. Never stumbles.' },
-  { label: 'Human-like Voice Tone',           desc: 'Warm, unhurried, and consistent across every call.' },
-  { label: 'Context Awareness',               desc: 'Carries the full conversation forward, not just the last line.' },
-  { label: 'Lead Qualification Intelligence', desc: 'Budget, intent, timeline, gathered without feeling like a form.' },
-  { label: 'Regional Language Support',       desc: 'Hindi, Telugu, Kannada, Arabic, fluent, not translated.' },
-  { label: 'Near Human Conversational Flow',  desc: 'No branching scripts. Actual dialogue.' },
-]
 
-
-function VoiceSection() {
-  const [activeLang, setActiveLang] = useState('English')
-  const [playing, setPlaying] = useState(false)
-  const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([])
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-
-  const demo = VOICE_DEMOS[activeLang]
-
-  const stopPlayback = () => {
-    timerRefs.current.forEach(clearTimeout)
-    timerRefs.current = []
-    if (audioRef.current) { audioRef.current.pause(); audioRef.current.currentTime = 0 }
-    setPlaying(false)
-  }
-
-  const startPlayback = () => {
-    stopPlayback()
-    if (!audioRef.current) audioRef.current = new Audio()
-    const audio = audioRef.current
-    audio.src = demo.audioSrc
-    audio.currentTime = 0
-    audio.play().catch(() => {})
-    audio.addEventListener('ended', () => { setPlaying(false) }, { once: true })
-    setPlaying(true)
-  }
-
-  const togglePlay = () => playing ? stopPlayback() : startPlayback()
-
-  useEffect(() => {
-    stopPlayback()
-  }, [activeLang]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    return () => { audioRef.current?.pause() }
-  }, [])
-
-  return (
-    <section style={{ backgroundColor: '#000d10', padding: '120px 2rem' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-
-        {/* Label + heading */}
-        <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-          Voice Experience
-        </p>
-        <h2 style={{ fontFamily: F, fontSize: 'clamp(2.5rem, 4.5vw, 4rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.025em', lineHeight: 1.06, margin: '0 0 20px', maxWidth: 680 }}>
-          Conversations that feel real.
-        </h2>
-        <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 72px', maxWidth: 560 }}>
-          Leads ask questions. They interrupt. They go off-script. Priya handles it, and most leads never realise they&apos;re not talking to a person.
-        </p>
-
-        {/* Two-column body */}
-        <div className="rr-voice-cols" style={{ display: 'grid', gridTemplateColumns: '1.1fr 1fr', gap: 72, alignItems: 'start' }}>
-
-          {/* LEFT — player */}
-          <div style={{ position: 'sticky', top: 100 }}>
-
-            {/* Player card */}
-            <div style={{ backgroundColor: '#151623', border: '1px solid rgba(255,255,255,0.07)', overflow: 'hidden' }}>
-
-              {/* Top bar */}
-              <div style={{ padding: '16px 28px', borderBottom: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                  <motion.div
-                    animate={{ opacity: playing ? [1, 0.2, 1] : 0.7 }}
-                    transition={{ duration: 1.3, repeat: playing ? Infinity : 0, ease: 'easeInOut' }}
-                    style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: playing ? '#22C55E' : '#bc7155' }}
-                  />
-                  <span style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: '#d5d3d4' }}>
-                    Priya · {demo.name} Demo
-                  </span>
-                </div>
-                <AnimatePresence>
-                  {playing && (
-                    <motion.span
-                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                      style={{ fontFamily: F, fontSize: 11, color: '#22C55E', fontWeight: 700, letterSpacing: '0.08em' }}
-                    >
-                      ● LIVE
-                    </motion.span>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Waveform — per-language signature */}
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeLang}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.3 }}
-                  style={{ padding: '44px 40px 12px', display: 'flex', alignItems: 'center', gap: 3, height: 180 }}
-                >
-                  {demo.waveform.map((h, i) => (
-                    <motion.div
-                      key={i}
-                      style={{
-                        flex: 1, borderRadius: 1, minWidth: 0,
-                        backgroundColor: playing
-                          ? (i % 3 === 0 ? '#bc7155' : i % 3 === 1 ? 'rgba(188,113,85,0.5)' : 'rgba(188,113,85,0.22)')
-                          : 'rgba(255,255,255,0.1)',
-                        transition: 'background-color 0.4s ease',
-                      }}
-                      animate={playing
-                        ? { height: [`${h * 3.2}px`, `${h * 0.5}px`, `${h * 3.9}px`, `${h * 0.7}px`, `${h * 3.0}px`] }
-                        : { height: `${Math.max(h * 0.75, 4)}px` }
-                      }
-                      transition={playing
-                        ? { duration: 0.48 + (i % 7) * 0.06, repeat: Infinity, ease: 'easeInOut', delay: i * 0.026 }
-                        : { duration: 0.45, ease: [0.25, 1, 0.5, 1] }
-                      }
-                    />
-                  ))}
-                </motion.div>
-              </AnimatePresence>
-
-              {/* Voice activity indicator */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '0 40px 16px' }}>
-                <AnimatePresence>
-                  {playing && (
-                    <motion.div
-                      initial={{ opacity: 0, width: 0 }}
-                      animate={{ opacity: 1, width: 'auto' }}
-                      exit={{ opacity: 0, width: 0 }}
-                      style={{ display: 'flex', alignItems: 'center', gap: 3, overflow: 'hidden' }}
-                    >
-                      {Array.from({ length: 9 }).map((_, j) => (
-                        <motion.div
-                          key={j}
-                          animate={{ scaleY: [0.4, 1, 0.4], opacity: [0.4, 1, 0.4] }}
-                          transition={{ duration: 0.55 + j * 0.04, repeat: Infinity, ease: 'easeInOut', delay: j * 0.06 }}
-                          style={{ width: 2, height: 12, backgroundColor: '#bc7155', borderRadius: 1, transformOrigin: 'center' }}
-                        />
-                      ))}
-                      <span style={{ fontFamily: F, fontSize: 11, color: '#bc7155', fontWeight: 600, marginLeft: 6, whiteSpace: 'nowrap' }}>
-                        Speaking in {demo.name}
-                      </span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-
-              {/* Play button */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '0 40px 44px' }}>
-                <motion.button
-                  onClick={togglePlay}
-                  aria-label={playing ? `Pause ${demo.name} demo` : `Play ${demo.name} demo`}
-                  whileHover={{ scale: 1.04 }}
-                  whileTap={{ scale: 0.96 }}
-                  style={{
-                    width: 68, height: 68, borderRadius: 1000,
-                    backgroundColor: '#bc7155', border: 'none', cursor: 'pointer',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-                  }}
-                >
-                  <AnimatePresence mode="wait">
-                    {playing ? (
-                      <motion.svg key="pause" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.14 }} width="20" height="20" viewBox="0 0 24 24" fill="white">
-                        <rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>
-                      </motion.svg>
-                    ) : (
-                      <motion.svg key="play" initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.14 }} width="20" height="20" viewBox="0 0 24 24" fill="white">
-                        <polygon points="6,3 20,12 6,21"/>
-                      </motion.svg>
-                    )}
-                  </AnimatePresence>
-                </motion.button>
-                <AnimatePresence>
-                  {!playing && (
-                    <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                      style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', margin: 0 }}>
-                      Press play to hear Priya
-                    </motion.p>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Language chips */}
-            <div style={{ display: 'flex', gap: 8, marginTop: 16, flexWrap: 'wrap' }}>
-              {DEMO_KEYS.map(key => {
-                const d = VOICE_DEMOS[key]
-                const isActive = key === activeLang
-                return (
-                  <button
-                    key={key}
-                    onClick={() => setActiveLang(key)}
-                    style={{
-                      display: 'flex', alignItems: 'center', gap: 7,
-                      padding: '9px 18px', borderRadius: 1000,
-                      border: `1px solid ${isActive ? '#ffffff' : 'rgba(255,255,255,0.14)'}`,
-                      backgroundColor: isActive ? '#ffffff' : 'transparent',
-                      cursor: 'pointer', transition: 'all 0.2s ease',
-                    }}
-                  >
-                    <span style={{ fontSize: 13 }}>{d.flag}</span>
-                    <span style={{ fontFamily: F, fontSize: 14, fontWeight: isActive ? 700 : 400, color: isActive ? '#000d10' : '#8e8e95', transition: 'color 0.2s' }}>
-                      {d.name}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-
-            {/* Per-language transcript */}
-            <div style={{ marginTop: 28 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                <p style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: '#8e8e95', letterSpacing: '0.08em', textTransform: 'uppercase', margin: 0 }}>
-                  Sample Conversation
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                  <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#bc7155', display: 'inline-block' }} />
-                  <span style={{ fontFamily: F, fontSize: 13, color: '#8e8e95' }}>Priya · AI Agent</span>
-                </div>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeLang}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.28, ease: [0.25, 1, 0.5, 1] }}
-                  className="chat-scroll"
-                  style={{
-                    backgroundColor: '#000d10',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                    padding: '20px',
-                    maxHeight: 360,
-                    overflowY: 'auto',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 16,
-                  }}
-                >
-                  {demo.lines.map((line, i) => {
-                    const isAI = line.role === 'AI'
-                    const isRtl = demo.rtl
-                    return (
-                      <div
-                        key={i}
-                        style={{ display: 'flex', gap: 12, alignItems: 'flex-start', direction: isRtl ? 'rtl' : 'ltr' }}
-                      >
-                        <span style={{
-                          fontFamily: F, fontSize: 11, fontWeight: 700,
-                          color: isAI ? '#bc7155' : '#8e8e95',
-                          letterSpacing: '0.07em', textTransform: 'uppercase',
-                          marginTop: 2, flexShrink: 0, minWidth: 42,
-                          textAlign: isRtl ? 'left' : 'right',
-                        }}>
-                          {isAI ? 'AI' : 'Buyer'}
-                        </span>
-                        <div style={{ width: 1, backgroundColor: isAI ? 'rgba(188,113,85,0.28)' : 'rgba(255,255,255,0.07)', alignSelf: 'stretch', flexShrink: 0 }} />
-                        <p style={{ fontFamily: F, fontSize: 14, color: isAI ? '#d5d3d4' : '#8e8e95', lineHeight: 1.58, margin: 0 }}>
-                          {line.text}
-                        </p>
-                      </div>
-                    )
-                  })}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-
-          {/* RIGHT — features + transcript */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 52 }}>
-
-            {/* Feature list */}
-            <div>
-              {VOICE_FEATURES.map((feat, i) => (
-                <motion.div
-                  key={feat.label}
-                  initial={{ opacity: 0, x: 14 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.05, ease: [0.25, 1, 0.5, 1] }}
-                  style={{
-                    display: 'flex', alignItems: 'flex-start', gap: 16,
-                    padding: '18px 0',
-                    borderBottom: '1px solid rgba(255,255,255,0.07)',
-                    ...(i === 0 ? { borderTop: '1px solid rgba(255,255,255,0.07)' } : {}),
-                  }}
-                >
-                  <div style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#bc7155', marginTop: 7, flexShrink: 0 }} />
-                  <div>
-                    <span style={{ fontFamily: F, fontSize: 17, fontWeight: 700, color: '#ffffff', display: 'block', marginBottom: 3, letterSpacing: '-0.01em' }}>
-                      {feat.label}
-                    </span>
-                    <span style={{ fontFamily: F, fontSize: 15, color: '#8e8e95', lineHeight: 1.5 }}>
-                      {feat.desc}
-                    </span>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-
-          </div>
-        </div>
-      </div>
-    </section>
-  )
-}
 
 // ─── CountUp utility ─────────────────────────────────────────────────────────
 
@@ -1340,380 +998,54 @@ function CalcMetric({ prefix, num, suffix, label, active, delay }: { prefix: str
   )
 }
 
-// ─── AI Agent Demo section ───────────────────────────────────────────────────
-
-const AI_AGENT_CONVO: { role: 'BUYER' | 'AI'; text: string }[] = [
-  { role: 'BUYER', text: 'Hi, I enquired about a 3 BHK in Whitefield.' },
-  { role: 'AI',    text: 'Happy to help. Are you looking for self-use or investment?' },
-  { role: 'BUYER', text: 'Self-use.' },
-  { role: 'AI',    text: "Great. What's your approximate budget range?" },
-  { role: 'BUYER', text: 'Around ₹1.5 crore.' },
-  { role: 'AI',    text: 'Perfect. I have two projects that match. Would you like to schedule a site visit this weekend?' },
-]
-
-
-const AI_CAPABILITIES = [
-  { title: 'Qualifies Before Your Team Calls', desc: 'Captures buyer intent, budget, location preference, and timeline automatically.' },
-  { title: 'Speaks Naturally',                 desc: 'Human-like conversations with pauses, interruptions, and context awareness.' },
-  { title: 'Switches Languages Instantly',     desc: 'English, Hindi, Telugu, Kannada, and Arabic.' },
-  { title: 'Handles Questions in Real Time',   desc: 'Project details, pricing ranges, amenities, and availability.' },
-  { title: 'Follows Up Automatically',         desc: 'No answer? Busy? realcx.ai calls back and continues the conversation.' },
-  { title: 'Knows When to Escalate',           desc: 'Hot leads are transferred directly to your sales team.' },
-]
-
-const WAVE_BARS = [4, 8, 14, 20, 16, 10, 22, 18, 12, 24, 16, 8, 20, 14, 6, 18, 10, 22, 14, 8]
-
-function AIAgentSection() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const inView = useInView(sectionRef, { once: true, margin: '-8%' })
-  const [convoStep, setConvoStep] = useState(-1)
-  const chatRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (!inView) return
-    const timers: ReturnType<typeof setTimeout>[] = []
-    AI_AGENT_CONVO.forEach((_, i) => {
-      timers.push(setTimeout(() => setConvoStep(i), 500 + i * 850))
-    })
-    return () => timers.forEach(clearTimeout)
-  }, [inView])
-
-  useEffect(() => {
-    if (chatRef.current) chatRef.current.scrollTop = chatRef.current.scrollHeight
-  }, [convoStep])
-
-  return (
-    <section ref={sectionRef} style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 22 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1] }}
-          style={{ marginBottom: 64 }}
-        >
-          <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            AI Sales Agent
-          </p>
-          <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.5vw, 3rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.08, margin: '0 0 18px', maxWidth: 680 }}>
-            Every conversation starts with the right questions.
-          </h2>
-          <p style={{ fontFamily: F, fontSize: 20, fontWeight: 400, color: '#8e8e95', lineHeight: 1.61, maxWidth: 520, margin: 0 }}>
-            Qualify buyers, understand intent, capture budget, and schedule site visits automatically.
-          </p>
-        </motion.div>
-
-        {/* Two-column: chat + intelligence cards */}
-        <div className="rr-agent-cols" style={{ display: 'grid', gridTemplateColumns: '1.1fr 0.9fr', gap: 32, marginBottom: 80, alignItems: 'stretch' }}>
-
-          {/* LEFT — Chat interface */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1], delay: 0.1 }}
-            style={{
-              backgroundColor: '#ffffff',
-              border: '1px solid rgba(0,13,16,0.09)',
-              borderRadius: 0,
-              padding: '24px 24px 20px',
-              display: 'flex',
-              flexDirection: 'column',
-              minHeight: 460,
-            }}
-          >
-            {/* Chat header */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20, paddingBottom: 16, borderBottom: '1px solid rgba(0,13,16,0.07)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'linear-gradient(135deg, #bc7155 0%, #d4896a 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 2a5 5 0 1 1 0 10A5 5 0 0 1 12 2zm0 12c5.33 0 8 2.67 8 4v2H4v-2c0-1.33 2.67-4 8-4z"/></svg>
-                </div>
-                <div>
-                  <p style={{ fontFamily: F, fontSize: 14, fontWeight: 600, color: '#000d10', margin: 0, lineHeight: 1.25 }}>Priya, AI Sales Agent</p>
-                  <p style={{ fontFamily: F, fontSize: 11, color: '#8e8e95', margin: 0 }}>realcx.ai</p>
-                </div>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 1000, padding: '5px 11px' }}>
-                <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#22C55E', animation: 'pulse-dot 1.6s ease-in-out infinite' }} />
-                <span style={{ fontFamily: F, fontSize: 10, fontWeight: 600, color: '#16a34a', letterSpacing: '0.06em', textTransform: 'uppercase' }}>AI Conversation Active</span>
-              </div>
-            </div>
-
-            {/* Messages */}
-            <div ref={chatRef} className="chat-scroll" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto' }}>
-              <AnimatePresence>
-                {AI_AGENT_CONVO.slice(0, convoStep + 1).map((msg, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.38, ease: [0.25, 1, 0.5, 1] }}
-                    style={{ display: 'flex', flexDirection: msg.role === 'AI' ? 'row' : 'row-reverse', gap: 8, alignItems: 'flex-end' }}
-                  >
-                    {msg.role === 'AI' && (
-                      <div style={{ width: 26, height: 26, borderRadius: '50%', background: 'linear-gradient(135deg, #bc7155, #d4896a)', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M12 2a5 5 0 1 1 0 10A5 5 0 0 1 12 2zm0 12c5.33 0 8 2.67 8 4v2H4v-2c0-1.33 2.67-4 8-4z"/></svg>
-                      </div>
-                    )}
-                    <div style={{
-                      maxWidth: '74%',
-                      padding: '10px 13px',
-                      borderRadius: msg.role === 'AI' ? '2px 10px 10px 10px' : '10px 2px 10px 10px',
-                      background: msg.role === 'AI' ? 'rgba(188,113,85,0.07)' : 'rgba(0,13,16,0.04)',
-                      border: msg.role === 'AI' ? '1px solid rgba(188,113,85,0.15)' : '1px solid rgba(0,13,16,0.08)',
-                    }}>
-                      <p style={{ fontFamily: F, fontSize: 15, lineHeight: 1.55, color: msg.role === 'AI' ? '#000d10' : 'rgba(0,13,16,0.7)', margin: 0 }}>
-                        {msg.text}
-                      </p>
-                      <p style={{ fontFamily: F, fontSize: 10, color: '#8e8e95', margin: '4px 0 0', textAlign: msg.role === 'AI' ? 'left' : 'right' }}>
-                        {msg.role === 'AI' ? 'Priya' : 'Buyer'}
-                      </p>
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
-
-            {/* Waveform */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 18, paddingTop: 14, borderTop: '1px solid rgba(0,13,16,0.07)' }}>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="#bc7155" style={{ flexShrink: 0 }}>
-                <path d="M12 3a1 1 0 0 1 1 1v16a1 1 0 0 1-2 0V4a1 1 0 0 1 1-1zM6 7a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0V8a1 1 0 0 1 1-1zm12 0a1 1 0 0 1 1 1v8a1 1 0 0 1-2 0V8a1 1 0 0 1 1-1zM3 10a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1zm18 0a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0v-2a1 1 0 0 1 1-1z"/>
-              </svg>
-              <div style={{ display: 'flex', alignItems: 'flex-end', gap: 2.5, flex: 1, height: 24, overflow: 'hidden' }}>
-                {WAVE_BARS.map((h, i) => (
-                  <motion.div
-                    key={i}
-                    style={{ width: 3, height: h, borderRadius: 2, background: 'linear-gradient(to top, rgba(188,113,85,0.28), rgba(188,113,85,0.72))', flexShrink: 0, transformOrigin: 'bottom' }}
-                    animate={convoStep >= 0 ? { scaleY: [0.3, 1, 0.5, 0.75, 0.3] } : { scaleY: 0.12 }}
-                    transition={{ duration: 1.4 + (i % 5) * 0.3, repeat: Infinity, ease: 'easeInOut', delay: i * 0.07 }}
-                  />
-                ))}
-              </div>
-              <span style={{ fontFamily: F, fontSize: 10, color: '#8e8e95', letterSpacing: '0.04em', flexShrink: 0 }}>Live Audio</span>
-            </div>
-          </motion.div>
-
-          {/* RIGHT — Pipeline visualization */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1], delay: 0.18 }}
-            style={{ alignSelf: 'stretch' }}
-          >
-            <AIAgentViz sectionRef={sectionRef} />
-          </motion.div>
-        </div>
-
-        {/* Capabilities grid */}
-        <div style={{ borderTop: '1px solid rgba(0,13,16,0.08)', paddingTop: 60 }}>
-          <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 36px' }}>
-            What It Does
-          </p>
-          <div className="rr-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1px', background: 'rgba(0,13,16,0.08)' }}>
-            {AI_CAPABILITIES.map((cap, i) => (
-              <motion.div
-                key={cap.title}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1], delay: i * 0.075 }}
-                style={{ padding: '32px 26px', backgroundColor: '#ffffff' }}
-              >
-                <div style={{ width: 28, height: 28, borderRadius: '50%', background: 'rgba(188,113,85,0.1)', border: '1px solid rgba(188,113,85,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 16 }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="#bc7155"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
-                </div>
-                <p style={{ fontFamily: F, fontSize: 15, fontWeight: 700, color: '#000d10', margin: '0 0 8px', lineHeight: 1.28, letterSpacing: '-0.01em' }}>
-                  {cap.title}
-                </p>
-                <p style={{ fontFamily: F, fontSize: 15, color: '#8e8e95', margin: 0, lineHeight: 1.62 }}>
-                  {cap.desc}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-
-      </div>
-    </section>
-  )
-}
-
-// ─── ROI Calculator section ──────────────────────────────────────────────────
-
-function SliderInput({ label, value, display, min, max, step, onChange }: {
-  label: string; value: number; display: string; min: number; max: number; step: number
-  onChange: (v: number) => void
-}) {
-  const pct = ((value - min) / (max - min)) * 100
-  return (
-    <div style={{ padding: '28px 0', borderBottom: '1px solid rgba(0,13,16,0.06)' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-        <label style={{ fontFamily: F, fontSize: 15, fontWeight: 500, color: '#000d10', letterSpacing: '-0.01em' }}>
-          {label}
-        </label>
-        <span style={{
-          fontFamily: F, fontSize: 22, fontWeight: 700, color: '#bc7155',
-          letterSpacing: '-0.02em', fontVariantNumeric: 'tabular-nums',
-          minWidth: 56, textAlign: 'right',
-        }}>
-          {display}
-        </span>
-      </div>
-      <div style={{ position: 'relative' }}>
-        <div style={{
-          position: 'absolute', top: '50%', left: 0, right: 0, height: 4,
-          transform: 'translateY(-50%)', borderRadius: 2, pointerEvents: 'none',
-          background: `linear-gradient(90deg, #bc7155 ${pct}%, rgba(0,13,16,0.08) ${pct}%)`,
-        }} />
-        <input
-          type="range" min={min} max={max} step={step} value={value}
-          onChange={e => onChange(Number(e.target.value))}
-          className="rr-slider"
-          style={{ position: 'relative', zIndex: 1, background: 'transparent' }}
-        />
-      </div>
-    </div>
-  )
-}
-
-function ROISection() {
-  const [leads, setLeads] = useState(300)
-  const [reps, setReps] = useState(5)
-  const [missedPct, setMissedPct] = useState(20)
-  const ref = useRef<HTMLDivElement>(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
-
-  const siteVisitLift = Math.round(15 + (leads / 1500) * 25 + (missedPct / 40) * 12)
-  const qualifiedLift = Math.round(10 + (leads / 1500) * 20 + (missedPct / 40) * 8)
-  const convMultiplier = Math.max(2, Math.round(leads / (reps * 40)))
-  const annualSavings = Math.round(reps * 0.45 * 12 * (0.6 + (missedPct / 40) * 0.4))
-
-  return (
-    <section style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
-      <div ref={ref} className="rr-roi-cols" style={{ maxWidth: 1200, margin: '0 auto', display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 80, alignItems: 'start' }}>
-
-        {/* Left — editorial copy */}
-        <div>
-          <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}>
-            Live ROI Calculator
-          </p>
-          <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.6vw, 3rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.08, margin: '0 0 24px' }}>
-            What could every missed enquiry be costing you?
-          </h2>
-          <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 48px' }}>
-            Adjust the inputs to estimate how realcx.ai could increase site visits, recover missed opportunities, and improve your sales team's efficiency.
-          </p>
-
-          {/* Results */}
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={inView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <p style={{ fontFamily: F, fontSize: 12, fontWeight: 600, color: '#8e8e95', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 28px' }}>
-              Estimated Impact
-            </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 40px' }}>
-              <CalcMetric prefix="+" num={siteVisitLift} suffix="%" label="More Site Visits" active={inView} delay={0.3} />
-              <CalcMetric prefix="+" num={qualifiedLift} suffix="%" label="More Qualified Buyers" active={inView} delay={0.4} />
-              <CalcMetric prefix="" num={convMultiplier} suffix="x" label="Conversations Handled" active={inView} delay={0.5} />
-              <CalcMetric prefix="₹" num={annualSavings} suffix="L" label="Annual Savings" active={inView} delay={0.6} />
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Right — calculator card */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.6, ease: [0.25, 1, 0.5, 1] }}
-          style={{
-            backgroundColor: '#ffffff',
-            border: '1px solid rgba(0,13,16,0.08)',
-            boxShadow: '0 4px 32px rgba(0,13,16,0.04), 0 1px 4px rgba(0,13,16,0.03)',
-            padding: '48px 44px',
-            position: 'relative',
-            overflow: 'hidden',
-          }}
-        >
-          {/* Top accent */}
-          <div style={{
-            position: 'absolute', top: 0, left: 0, right: 0, height: 2,
-            background: 'linear-gradient(90deg, #bc7155 0%, rgba(188,113,85,0.08) 100%)',
-          }} />
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <p style={{ fontFamily: F, fontSize: 13, fontWeight: 600, color: '#8e8e95', letterSpacing: '0.1em', textTransform: 'uppercase', margin: 0 }}>
-              Your numbers
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <div style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#22C55E' }} />
-              <span style={{ fontFamily: F, fontSize: 11, fontWeight: 600, color: '#22C55E', letterSpacing: '0.06em', textTransform: 'uppercase' }}>Live</span>
-            </div>
-          </div>
-
-          <SliderInput
-            label="Monthly property enquiries"
-            value={leads} display={leads.toLocaleString('en-IN')}
-            min={50} max={2000} step={50}
-            onChange={setLeads}
-          />
-          <SliderInput
-            label="Sales team size"
-            value={reps} display={String(reps)}
-            min={1} max={50} step={1}
-            onChange={setReps}
-          />
-          <SliderInput
-            label="Estimated missed enquiries"
-            value={missedPct} display={`${missedPct}%`}
-            min={5} max={40} step={1}
-            onChange={setMissedPct}
-          />
-
-          <div style={{ marginTop: 36 }}>
-            <a
-              href="#contact"
-              style={{
-                fontFamily: F, fontSize: 17, fontWeight: 700,
-                backgroundColor: '#bc7155', color: '#ffffff',
-                padding: '16px 32px', borderRadius: 1000,
-                textDecoration: 'none', display: 'inline-block',
-                transition: 'opacity 0.2s',
-              }}
-              onMouseEnter={e => { e.currentTarget.style.opacity = '0.85' }}
-              onMouseLeave={e => { e.currentTarget.style.opacity = '1' }}
-            >
-              Get your custom proposal
-            </a>
-          </div>
-
-          <p style={{ fontFamily: F, fontSize: 13, color: '#8e8e95', margin: '20px 0 0', lineHeight: 1.6, opacity: 0.6 }}>
-            Estimates based on industry benchmarks for Indian real estate teams.
-          </p>
-        </motion.div>
-
-      </div>
-    </section>
-  )
-}
 
 // ─── Market section ────────────────────────────────────────────────────────────
 
 const CITIES = [
-  { name: 'Hyderabad', country: 'Telangana, India',    img: '/Hyderabad.jpg' },
-  { name: 'Bengaluru', country: 'Karnataka, India',     img: '/Bengaluru.jpg' },
-  { name: 'Dubai',     country: 'United Arab Emirates', img: '/Dubai.jpg'     },
+  { name: 'USA',                  country: 'United States',          img: '/USA.png'       },
+  { name: 'India',                country: 'Hyderabad & Bengaluru',  img: '/Bengaluru.jpg' },
+  { name: 'United Arab Emirates', country: 'Dubai',                  img: '/Dubai.jpg'     },
+]
+
+const GLOBE_REGIONS = [
+  {
+    flag: '🇺🇸',
+    country: 'United States',
+    phone: '+1 347 688 9495',
+    tel: 'tel:+13476889495',
+    offices: [
+      { type: 'Global HQ, Edison, NJ', lines: ['Remington Dr', 'Edison, NJ 08820'] },
+      { type: 'New York Office',         lines: ['450 Lexington Ave', 'New York, NY 10017'] },
+    ],
+    regional: ['Boston, MA', 'San Antonio, TX', 'San Francisco, CA'],
+  },
+  {
+    flag: '🇮🇳',
+    country: 'India',
+    phone: '+91 81063 55111',
+    tel: 'tel:+918106355111',
+    offices: [
+      { type: 'India HQ',         lines: ['#826-827, Meenakshi Tech Park', 'Gachibowli, Hyderabad'] },
+      { type: 'Bengaluru Office', lines: ['20th Cross, 20th Main', 'Sahakar Nagar, Bengaluru'] },
+    ],
+  },
+  {
+    flag: '🇦🇪',
+    country: 'United Arab Emirates',
+    phone: '+91 81063 55111',
+    tel: 'tel:+918106355111',
+    offices: [
+      { type: 'UAE Office', lines: ['The Offices 4, One Central', 'Dubai World Trade Center'] },
+    ],
+  },
 ]
 
 function MarketSection() {
   return (
     <section style={{ backgroundColor: '#000d10', padding: 0 }}>
-      <div className="rr-market-cols" style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 1fr 1fr', minHeight: '88vh' }}>
+
+      {/* City image panels */}
+      <div className="rr-market-cols" style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 1fr 1fr', minHeight: '72vh' }}>
 
         {/* Editorial panel */}
         <div style={{
@@ -1733,29 +1065,12 @@ function MarketSection() {
               letterSpacing: '-0.02em', lineHeight: 1.09,
               margin: 0,
             }}>
-              Built for the way real estate sells in India and the UAE.
+              Serving builders across three markets.
             </h2>
           </div>
-          <div>
-            <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 32px' }}>
-              Hyderabad. Bengaluru. Dubai. Three cities where leads move fast and deals close on trust.
-            </p>
-            <a
-              href="#contact"
-              style={{
-                fontFamily: F, fontSize: 17, fontWeight: 700,
-                color: '#ffffff', backgroundColor: 'transparent',
-                border: '1px solid rgba(255,255,255,0.25)',
-                padding: '13px 22px', borderRadius: 1000,
-                textDecoration: 'none', display: 'inline-block',
-                transition: 'border-color 0.2s, color 0.2s',
-              }}
-              onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = '#ffffff' }}
-              onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.borderColor = 'rgba(255,255,255,0.25)' }}
-            >
-              See all markets
-            </a>
-          </div>
+          <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', lineHeight: 1.61, margin: 0 }}>
+            USA. India. UAE. Three markets where leads move fast and deals close on trust.
+          </p>
         </div>
 
         {/* City panels */}
@@ -1768,178 +1083,35 @@ function MarketSection() {
             className="rr-market-city"
             style={{ position: 'relative', overflow: 'hidden', borderRight: '1px solid rgba(255,255,255,0.06)' }}
           >
-            {/* Image — next/image inside motion.div for scale animation */}
             <motion.div
               variants={{ rest: { scale: 1 }, hover: { scale: 1.05 } }}
               transition={{ duration: 0.7, ease: [0.25, 1, 0.5, 1] }}
               style={{ position: 'absolute', inset: 0 }}
             >
-              <Image
-                src={city.img}
-                alt={city.name}
-                fill
-                sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw"
-                style={{ objectFit: 'cover' }}
-              />
+              <Image src={city.img} alt={city.name} fill sizes="(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 25vw" style={{ objectFit: 'cover' }} />
             </motion.div>
-
-            {/* Gradient overlay — always present, darkens on hover */}
             <motion.div
-              variants={{
-                rest: { opacity: 0.3 },
-                hover: { opacity: 1 },
-              }}
+              variants={{ rest: { opacity: 0.3 }, hover: { opacity: 1 } }}
               transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
-              style={{
-                position: 'absolute', inset: 0,
-                background: 'linear-gradient(to top, rgba(0,13,16,0.88) 0%, rgba(0,13,16,0.1) 55%, transparent 100%)',
-              }}
+              style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,13,16,0.88) 0%, rgba(0,13,16,0.1) 55%, transparent 100%)' }}
             />
-
-            {/* City name — slides up on hover */}
             <motion.div
-              variants={{
-                rest: { y: 24, opacity: 0 },
-                hover: { y: 0, opacity: 1 },
-              }}
+              variants={{ rest: { y: 24, opacity: 0 }, hover: { y: 0, opacity: 1 } }}
               transition={{ duration: 0.38, ease: [0.25, 1, 0.5, 1] }}
-              style={{
-                position: 'absolute', bottom: 0, left: 0, right: 0,
-                padding: '32px 32px 36px',
-              }}
+              style={{ position: 'absolute', bottom: 0, left: 0, right: 0, padding: '32px 32px 36px' }}
             >
-              <p style={{ fontFamily: F, fontSize: 'clamp(1.5rem, 2vw, 2rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 6px' }}>
+              <p style={{ fontFamily: F, fontSize: 'clamp(1.5rem, 2vw, 2rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.09, margin: 0 }}>
                 {city.name}
-              </p>
-              <p style={{ fontFamily: F, fontSize: 17, color: '#d5d3d4', margin: 0, lineHeight: 1.4 }}>
-                {city.country}
               </p>
             </motion.div>
           </motion.div>
         ))}
-
-      </div>
-    </section>
-  )
-}
-
-// ─── Global Presence section ─────────────────────────────────────────────────
-
-// labelOffset: { x, y } shifts the label chip from its default (centered above dot).
-// Positive y moves it below the dot; negative y moves it higher above.
-// Positive x moves it right; negative x moves it left.
-const WORLD_MAP_DOTS = [
-  {
-    // Boston and Edison are ~7px apart on the map — push labels to opposite sides
-    start: { lat: 42.36, lng: -71.06, label: 'Boston',        labelOffset: { x: 10,  y: 0  } },
-    end:   { lat: 17.38, lng: 78.49,  label: 'Hyderabad',     labelOffset: { x: 28,  y: 0  } },
-  },
-  {
-    start: { lat: 40.57, lng: -74.32, label: 'Edison, NJ',    labelOffset: { x: -18, y: 52 } }, // below dot
-    end:   { lat: 25.20, lng: 55.27,  label: 'Dubai',         labelOffset: { x: -32, y: 0  } },
-  },
-  {
-    start: { lat: 37.77, lng: -122.42, label: 'San Francisco', labelOffset: { x: 0,   y: 0  } },
-    end:   { lat: 25.20, lng: 55.27,   label: 'Dubai',         labelOffset: { x: -32, y: 0  } },
-  },
-  {
-    start: { lat: 29.42, lng: -98.49, label: 'San Antonio',   labelOffset: { x: 0,   y: 0  } },
-    end:   { lat: 17.38, lng: 78.49,  label: 'Hyderabad',     labelOffset: { x: 28,  y: 0  } },
-  },
-  {
-    // Hyderabad and Bengaluru are virtually same x — push Bengaluru label below
-    start: { lat: 25.20, lng: 55.27,  label: 'Dubai',         labelOffset: { x: -32, y: 0  } },
-    end:   { lat: 12.97, lng: 77.59,  label: 'Bengaluru',     labelOffset: { x: 0,   y: 50 } }, // below dot
-  },
-]
-
-const GLOBE_REGIONS = [
-  {
-    flag: '🇺🇸',
-    country: 'United States',
-    offices: [
-      { type: 'Global HQ, Edison, NJ', lines: ['Remington Dr', 'Edison, NJ 08820'] },
-      { type: 'New York Office',         lines: ['450 Lexington Ave', 'New York, NY 10017'] },
-    ],
-    regional: ['Boston, MA', 'San Antonio, TX', 'San Francisco, CA'],
-  },
-  {
-    flag: '🇮🇳',
-    country: 'India',
-    offices: [
-      { type: 'India HQ',         lines: ['#826-827, Meenakshi Tech Park', 'Gachibowli, Hyderabad'] },
-      { type: 'Bengaluru Office', lines: ['20th Cross, 20th Main', 'Sahakar Nagar, Bengaluru'] },
-    ],
-  },
-  {
-    flag: '🇦🇪',
-    country: 'United Arab Emirates',
-    offices: [
-      { type: 'UAE Office', lines: ['The Offices 4, One Central', 'Dubai World Trade Center'] },
-    ],
-  },
-]
-
-function GlobalPresenceSection() {
-  return (
-    <section style={{ backgroundColor: '#ffffff', padding: '120px 0 0', overflow: 'hidden', position: 'relative' }}>
-
-      {/* Dot grid texture */}
-      <div style={{
-        position: 'absolute', inset: 0, pointerEvents: 'none',
-        backgroundImage: 'radial-gradient(circle, rgba(0,13,16,0.06) 1px, transparent 1px)',
-        backgroundSize: '28px 28px',
-      }} />
-
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 2rem', position: 'relative', zIndex: 1 }}>
-
-        {/* Header */}
-        <motion.p
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: [0.25, 1, 0.5, 1] }}
-          style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px' }}
-        >
-          Global Presence. Local Expertise.
-        </motion.p>
-
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 48, marginBottom: 72, flexWrap: 'wrap' }}>
-          <motion.h2
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.07, ease: [0.25, 1, 0.5, 1] }}
-            style={{ fontFamily: F, fontSize: 'clamp(2.5rem, 4vw, 3.75rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.025em', lineHeight: 1.06, margin: 0, maxWidth: 560 }}
-          >
-            Built across<br />three continents.
-          </motion.h2>
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.14, ease: [0.25, 1, 0.5, 1] }}
-            style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0, maxWidth: 420 }}
-          >
-            From Hyderabad to Dubai to New York, our teams help developers engage, qualify, and convert leads around the clock.
-          </motion.p>
-        </div>
       </div>
 
-      {/* World map */}
-      <div style={{ width: '100%', position: 'relative' }}>
-        <WorldMap
-          dots={WORLD_MAP_DOTS}
-          lineColor="#bc7155"
-          showLabels={true}
-          animationDuration={2}
-          loop={true}
-        />
-      </div>
-
-      {/* Regional cards */}
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 2rem 60px', position: 'relative', zIndex: 1 }}>
-        <div className="rr-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, backgroundColor: 'rgba(0,13,16,0.08)', border: '1px solid rgba(0,13,16,0.08)' }}>
+      {/* Office cards — light background */}
+      <div style={{ backgroundColor: '#ffffff', padding: '80px 2rem' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div className="rr-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1, backgroundColor: 'rgba(0,13,16,0.08)' }}>
           {GLOBE_REGIONS.map((region, ri) => (
             <motion.div
               key={region.country}
@@ -1947,44 +1119,40 @@ function GlobalPresenceSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: ri * 0.1, ease: [0.25, 1, 0.5, 1] }}
-              style={{ backgroundColor: '#ffffff', padding: '40px 36px', display: 'flex', flexDirection: 'column', gap: 0 }}
+              style={{ backgroundColor: '#ffffff', padding: '36px 32px' }}
             >
-              {/* Country header */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 28, paddingBottom: 28, borderBottom: '1px solid rgba(0,13,16,0.08)' }}>
-                <span style={{ fontSize: 24 }}>{region.flag}</span>
-                <span style={{ fontFamily: F, fontSize: 18, fontWeight: 700, color: '#000d10', letterSpacing: '-0.01em' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16, paddingBottom: 16, borderBottom: '1px solid rgba(0,13,16,0.08)' }}>
+                <span style={{ fontSize: 22 }}>{region.flag}</span>
+                <span style={{ fontFamily: F, fontSize: 17, fontWeight: 700, color: '#000d10', letterSpacing: '-0.01em' }}>
                   {region.country}
                 </span>
               </div>
-
-              {/* Offices */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              <a href={region.tel} style={{ fontFamily: F, fontSize: 14, fontWeight: 600, color: '#bc7155', textDecoration: 'none', display: 'block', marginBottom: 24, transition: 'opacity 0.2s' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.7' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}>
+                {region.phone}
+              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {region.offices.map((office, oi) => (
-                  <div key={office.type} style={{ ...(oi > 0 ? { paddingTop: 24, borderTop: '1px solid rgba(0,13,16,0.07)' } : {}) }}>
-                    <p style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: '#bc7155', letterSpacing: '0.09em', textTransform: 'uppercase', margin: '0 0 8px' }}>
+                  <div key={office.type} style={{ ...(oi > 0 ? { paddingTop: 20, borderTop: '1px solid rgba(0,13,16,0.07)' } : {}) }}>
+                    <p style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: '#bc7155', letterSpacing: '0.09em', textTransform: 'uppercase', margin: '0 0 8px' }}>
                       {office.type}
                     </p>
                     {office.lines.map((line, li) => (
-                      <p key={li} style={{ fontFamily: F, fontSize: 15, color: '#8e8e95', lineHeight: 1.55, margin: li === 0 ? 0 : '2px 0 0' }}>
+                      <p key={li} style={{ fontFamily: F, fontSize: 14, color: '#8e8e95', lineHeight: 1.55, margin: li === 0 ? 0 : '2px 0 0' }}>
                         {line}
                       </p>
                     ))}
                   </div>
                 ))}
-
-                {/* Regional presence */}
                 {region.regional && (
-                  <div style={{ paddingTop: 24, borderTop: '1px solid rgba(0,13,16,0.07)' }}>
-                    <p style={{ fontFamily: F, fontSize: 12, fontWeight: 700, color: '#bc7155', letterSpacing: '0.09em', textTransform: 'uppercase', margin: '0 0 12px' }}>
+                  <div style={{ paddingTop: 20, borderTop: '1px solid rgba(0,13,16,0.07)' }}>
+                    <p style={{ fontFamily: F, fontSize: 11, fontWeight: 700, color: '#bc7155', letterSpacing: '0.09em', textTransform: 'uppercase', margin: '0 0 12px' }}>
                       Regional Presence
                     </p>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                       {region.regional.map(city => (
-                        <span key={city} style={{
-                          fontFamily: F, fontSize: 13, color: '#8e8e95',
-                          padding: '5px 12px', borderRadius: 1000,
-                          border: '1px solid rgba(0,13,16,0.12)',
-                        }}>
+                        <span key={city} style={{ fontFamily: F, fontSize: 12, color: '#8e8e95', padding: '4px 12px', borderRadius: 1000, border: '1px solid rgba(0,13,16,0.12)' }}>
                           {city}
                         </span>
                       ))}
@@ -1995,47 +1163,9 @@ function GlobalPresenceSection() {
             </motion.div>
           ))}
         </div>
+        </div>
       </div>
 
-    </section>
-  )
-}
-
-// ─── Punchline section ────────────────────────────────────────────────────────
-
-function PunchlineSection() {
-  return (
-    <section style={{ backgroundColor: '#ffffff', padding: '120px 2rem', borderTop: '1px solid rgba(0,13,16,0.07)' }}>
-      <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 48 }}>
-        <h2 style={{
-          fontFamily: F,
-          fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)',
-          fontWeight: 700,
-          color: '#000d10',
-          letterSpacing: '-0.03em',
-          lineHeight: 1.06,
-          margin: 0,
-          maxWidth: 760,
-        }}>
-          Let realcx.ai handle the calling.<br />
-          Your team can handle the closing.
-        </h2>
-        <a
-          href="/demo"
-          style={{
-            fontFamily: F, fontSize: 17, fontWeight: 700,
-            color: '#ffffff', backgroundColor: '#000d10',
-            padding: '14px 26px', borderRadius: 1000,
-            textDecoration: 'none', display: 'inline-block',
-            whiteSpace: 'nowrap', flexShrink: 0,
-            transition: 'opacity 0.2s',
-          }}
-          onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.82' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
-        >
-          Book a Demo
-        </a>
-      </div>
     </section>
   )
 }
@@ -2085,7 +1215,7 @@ function StatementSection() {
               textDecoration: 'none', display: 'inline-block',
               transition: 'opacity 0.2s',
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.82' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
             onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
           >
             Book a Demo
@@ -2100,194 +1230,12 @@ function StatementSection() {
               textDecoration: 'none', display: 'inline-block',
               transition: 'opacity 0.2s',
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.65' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.75' }}
             onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
           >
             Contact us
           </a>
         </div>
-      </div>
-    </section>
-  )
-}
-
-// ─── Telephony / Infrastructure section ──────────────────────────────────────
-
-const WORKFLOW_STEPS = [
-  'Lead Enquiry',
-  'AI Call',
-  'Qualification',
-  'WhatsApp\nFollow-up',
-  'CRM Sync',
-  'Sales Team\nAlert',
-  'Site Visit\nScheduled',
-]
-
-const INFRA_CARDS = [
-  { title: 'TRAI Compliant',           body: 'DND scrubbing, consent management, and audit logs as standard.' },
-  { title: 'Local Phone Numbers',      body: 'City-specific caller IDs that leads actually answer.' },
-  { title: 'Call Recording',           body: 'Every conversation recorded, stored, and searchable.' },
-  { title: 'Call Transfer',            body: 'Warm handoff to your team with full context attached.' },
-  { title: 'Inbound & Outbound',       body: 'Both directions. One platform. No extra configuration.' },
-  { title: 'CRM Integration',          body: 'Structured lead data pushed automatically after every call.' },
-  { title: 'WhatsApp Business',        body: 'Automated follow-up the moment a call ends.' },
-  { title: 'Real-Time Analytics',      body: 'Live dashboards: volumes, conversions, and call quality.' },
-]
-
-const WAVEFORM_BARS = Array.from({ length: 80 }, (_, i) =>
-  Math.max(8, Math.abs(Math.sin(i * 0.71) * 22 + Math.sin(i * 1.37) * 14 + Math.sin(i * 0.23) * 9))
-)
-
-function TelephonySection() {
-  const workflowRef = useRef<HTMLDivElement>(null)
-  const workflowInView = useInView(workflowRef, { once: false, margin: '-15% 0px -25% 0px' })
-  const [activeNode, setActiveNode] = useState(-1)
-
-  useEffect(() => {
-    if (!workflowInView) { setActiveNode(-1); return }
-    let idx = -1
-    const interval = setInterval(() => {
-      idx++
-      setActiveNode(idx)
-      if (idx >= WORKFLOW_STEPS.length - 1) clearInterval(interval)
-    }, 210)
-    return () => clearInterval(interval)
-  }, [workflowInView])
-
-  return (
-    <section style={{ backgroundColor: '#000d10', padding: '120px 2rem', position: 'relative', overflow: 'hidden' }}>
-
-      {/* Decorative waveform band */}
-      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: 80, pointerEvents: 'none' }}>
-        <svg width="100%" height="80" viewBox="0 0 1280 80" preserveAspectRatio="none" style={{ display: 'block' }}>
-          {WAVEFORM_BARS.map((h, i) => (
-            <rect key={i} x={i * 16} y={80 - h} width={9} height={h} fill="#bc7155" rx="2" opacity="0.09" />
-          ))}
-        </svg>
-      </div>
-
-      <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
-
-        {/* Header */}
-        <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 16px' }}>
-          Infrastructure
-        </p>
-        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 48, marginBottom: 72, flexWrap: 'wrap' }}>
-          <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.6vw, 3rem)', fontWeight: 700, color: '#ffffff', letterSpacing: '-0.02em', lineHeight: 1.09, margin: 0, maxWidth: 540 }}>
-            Built on enterprise-grade telephony.
-          </h2>
-          <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: 0, maxWidth: 400 }}>
-            Not a chatbot layer. A complete calling stack built for real estate volume, compliance, and speed.
-          </p>
-        </div>
-
-        {/* Workflow — scroll-driven sequential illumination */}
-        <div ref={workflowRef} style={{ display: 'flex', alignItems: 'flex-start', marginBottom: 80 }}>
-          {WORKFLOW_STEPS.map((label, i) => {
-            const isLast = i === WORKFLOW_STEPS.length - 1
-            const isActive = i === activeNode
-            const isDone = i < activeNode
-            const isOn = i <= activeNode
-
-            return (
-              <React.Fragment key={i}>
-                <motion.div
-                  animate={{
-                    opacity: isOn ? 1 : 0.3,
-                    y: isOn ? 0 : 6,
-                  }}
-                  transition={{ duration: 0.4, ease: [0.25, 1, 0.5, 1] }}
-                  style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10, minWidth: 108, flexShrink: 0 }}
-                >
-                  <motion.div
-                    animate={{
-                      borderColor: isActive ? '#bc7155' : isDone ? 'rgba(188,113,85,0.55)' : 'rgba(255,255,255,0.12)',
-                      backgroundColor: isActive ? 'rgba(188,113,85,0.14)' : isDone ? 'rgba(188,113,85,0.07)' : 'rgba(255,255,255,0.02)',
-                      boxShadow: isActive ? '0 0 18px rgba(188,113,85,0.35), inset 0 0 8px rgba(188,113,85,0.1)' : 'none',
-                    }}
-                    transition={{ duration: 0.4 }}
-                    style={{
-                      width: 44, height: 44, borderRadius: '50%',
-                      border: '1.5px solid',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}
-                  >
-                    {isDone ? (
-                      <motion.svg
-                        initial={{ scale: 0, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.3 }}
-                        width="14" height="14" viewBox="0 0 14 14" fill="none"
-                      >
-                        <path d="M3 7l2.5 2.5L11 4" stroke="#bc7155" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-                      </motion.svg>
-                    ) : (
-                      <motion.span
-                        animate={{ color: isActive ? '#bc7155' : '#8e8e95' }}
-                        transition={{ duration: 0.35 }}
-                        style={{ fontFamily: F, fontSize: 12, fontWeight: 600 }}
-                      >
-                        {String(i + 1).padStart(2, '0')}
-                      </motion.span>
-                    )}
-                  </motion.div>
-                  <motion.span
-                    animate={{ color: isOn ? (isActive ? '#d5d3d4' : 'rgba(213,211,212,0.6)') : '#8e8e95' }}
-                    transition={{ duration: 0.35 }}
-                    style={{ fontFamily: F, fontSize: 13, lineHeight: 1.35, textAlign: 'center', whiteSpace: 'pre-line' }}
-                  >
-                    {label}
-                  </motion.span>
-                </motion.div>
-
-                {!isLast && (
-                  <div style={{ flex: 1, height: 1, alignSelf: 'flex-start', marginTop: 22, minWidth: 12, position: 'relative' }}>
-                    {/* Dim base line */}
-                    <div style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(255,255,255,0.07)' }} />
-                    {/* Illuminated fill */}
-                    <motion.div
-                      animate={{ scaleX: isDone || isActive ? 1 : 0 }}
-                      transition={{ duration: 0.38, ease: [0.25, 1, 0.5, 1] }}
-                      style={{
-                        position: 'absolute', inset: 0,
-                        background: 'linear-gradient(to right, #bc7155, rgba(188,113,85,0.45))',
-                        transformOrigin: 'left',
-                      }}
-                    />
-                  </div>
-                )}
-              </React.Fragment>
-            )
-          })}
-        </div>
-
-        {/* Feature cards — 4-col hairline grid */}
-        <div className="rr-grid-4" style={{
-          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
-          gap: '1px', backgroundColor: 'rgba(255,255,255,0.07)',
-          border: '1px solid rgba(255,255,255,0.07)',
-        }}>
-          {INFRA_CARDS.map((card, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: (i % 4) * 0.05 }}
-              style={{ backgroundColor: '#000d10', padding: '32px 28px', display: 'flex', flexDirection: 'column', gap: 10 }}
-              whileHover={{ backgroundColor: '#060e10' }}
-            >
-              <div style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#bc7155', marginBottom: 6 }} />
-              <h3 style={{ fontFamily: F, fontSize: 17, fontWeight: 700, color: '#ffffff', margin: 0, letterSpacing: '-0.01em', lineHeight: 1.2 }}>
-                {card.title}
-              </h3>
-              <p style={{ fontFamily: F, fontSize: 15, color: '#8e8e95', margin: 0, lineHeight: 1.55 }}>
-                {card.body}
-              </p>
-            </motion.div>
-          ))}
-        </div>
-
       </div>
     </section>
   )
@@ -2411,7 +1359,7 @@ const TRUST_BADGES = [
   { label: 'SSL Encrypted',   icon: '✓' },
 ]
 
-function CheckIcon({ color = '#C9A86C' }: { color?: string }) {
+function CheckIcon({ color = '#bc7155' }: { color?: string }) {
   return (
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
       <circle cx="7" cy="7" r="6.5" stroke={color} strokeOpacity="0.3"/>
@@ -2472,6 +1420,7 @@ function PricingSection() {
               <button
                 key={r}
                 onClick={() => { setRegion(r); setRecommended(null) }}
+                aria-label={`View pricing for ${r === 'IND' ? 'India' : r === 'UAE' ? 'UAE' : 'USA'}`}
                 style={{
                   fontFamily: F, fontSize: 17, fontWeight: region === r ? 700 : 400,
                   padding: '11px 22px', borderRadius: 1000, border: 'none', cursor: 'pointer',
@@ -2593,7 +1542,7 @@ function PricingSection() {
                     border: highlighted ? 'none' : '1px solid rgba(255,255,255,0.25)',
                     transition: 'opacity 0.2s',
                   }}
-                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.82' }}
+                  onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
                   onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
                 >
                   {plan.enterprise ? 'Talk to sales' : 'Start free trial'}
@@ -2610,6 +1559,7 @@ function PricingSection() {
           marginBottom: 64,
         }}>
           <button
+            aria-label={quizOpen ? 'Close plan recommender' : 'Open plan recommender'}
             onClick={() => { setQuizOpen(o => !o); if (!quizOpen) resetQuiz(); setQuizOpen(true) }}
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
@@ -2654,6 +1604,7 @@ function PricingSection() {
                         {QUIZ[step].opts.map((opt, oi) => (
                           <button
                             key={opt}
+                            aria-label={opt}
                             onClick={() => handleAnswer(QUIZ[step].weights[oi])}
                             style={{
                               fontFamily: F, fontSize: 17, color: '#ffffff',
@@ -2719,10 +1670,9 @@ const FOOTER_NAV = [
   {
     heading: 'Product',
     links: [
-      { label: 'Features',      href: '#features'    },
+      { label: 'Capability',     href: '#capability'   },
       { label: 'Pricing',       href: '#pricing'      },
       { label: 'Integrations',  href: '#integrations' },
-      { label: 'Voice Demo',    href: '#voice'        },
     ],
   },
   {
@@ -2968,7 +1918,7 @@ function FooterCTASection() {
               display: 'flex', alignItems: 'center', gap: 9,
               transition: 'opacity 0.2s',
             }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.88' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
             onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}
           >
             Book a Demo
@@ -2976,7 +1926,7 @@ function FooterCTASection() {
           </a>
 
           <a
-            href="https://wa.me/919999999999"
+            href="https://wa.me/918106355111"
             target="_blank" rel="noopener noreferrer"
             style={{
               fontFamily: F, fontSize: 17, fontWeight: 700,
@@ -3148,7 +2098,7 @@ function FAQSection() {
 
       {/* chat container */}
       <div style={{
-        backgroundColor: '#f5f5f5',
+        backgroundColor: '#faf9f7',
         borderRadius: 0,
         padding: '64px 48px 72px',
         display: 'flex',
@@ -3209,7 +2159,7 @@ function FAQSection() {
           <div
             ref={chatBodyRef}
             style={{
-              backgroundColor: '#f5f5f5',
+              backgroundColor: '#faf9f7',
               padding: '20px 20px',
               display: 'flex', flexDirection: 'column', gap: 10,
               maxHeight: 520, overflowY: 'auto', scrollbarWidth: 'none',
@@ -3227,9 +2177,11 @@ function FAQSection() {
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <button
                       onClick={() => handleToggle(i)}
+                      aria-expanded={open === i}
+                      aria-label={item.q}
                       style={{
                         maxWidth: '78%', textAlign: 'left',
-                        backgroundColor: isOpen ? '#000d10' : '#e8e8e8',
+                        backgroundColor: isOpen ? '#000d10' : 'rgba(0,13,16,0.06)',
                         border: 'none',
                         borderRadius: 0,
                         padding: '11px 16px',
@@ -3279,7 +2231,7 @@ function FAQSection() {
                         transition={{ duration: 0.22, ease: [0.25, 1, 0.5, 1] }}
                       >
                         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4, paddingTop: 2 }}>
-                          <span style={{ fontFamily: F, fontSize: 10, color: '#9AA2B4', paddingLeft: 4 }}>Priya · AI Agent</span>
+                          <span style={{ fontFamily: F, fontSize: 10, color: '#8e8e95', paddingLeft: 4 }}>Priya · AI Agent</span>
                           <div style={{
                             maxWidth: '78%',
                             backgroundColor: '#ffffff',
@@ -3313,7 +2265,7 @@ function FAQSection() {
           }}>
             <div style={{
               flex: 1,
-              backgroundColor: '#f5f5f5',
+              backgroundColor: '#faf9f7',
               border: '1px solid rgba(0,13,16,0.08)',
               borderRadius: 0,
               padding: '9px 16px',
@@ -3370,17 +2322,11 @@ export default function Page() {
         <ScaleSection />
         <StatementSection />
         <StorySection />
-        <TelephonySection />
-        <AIAgentSection />
         <VoiceSectionLazy />
-        <IntegrationHero />
-        <ROISection />
-        <PunchlineScrub />
-        <MarketSection />
-        <BentoSection />
-        <GlobalPresenceSection />
+        <IntegrationHeroLazy />
         <PricingSectionLazy />
         <FAQSectionLazy />
+        <MarketSection />
         <FooterCTASection />
         <Footer />
 

@@ -4,7 +4,7 @@ import React from "react";
 import { FaSalesforce, FaWhatsapp } from "react-icons/fa";
 import { SiHubspot, SiZapier, SiZoho, SiNotion, SiTwilio, SiSlack } from "react-icons/si";
 
-const F = 'HelveticaNowDisplay, var(--font-inter), ui-sans-serif, system-ui, sans-serif';
+const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif";
 
 type LogoCfg =
   | { type: "icon"; Icon: React.ElementType; color: string; label: string }
@@ -57,41 +57,38 @@ export default function IntegrationHero() {
       overflowX: "hidden",
     }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", padding: "0 2rem" }}>
-        {/* Label */}
-        <p style={{
-          fontFamily: F, fontSize: 17, fontWeight: 400,
-          color: '#8e8e95', letterSpacing: '0.2px',
-          textTransform: 'uppercase', margin: '0 0 16px',
-        }}>
-          Integrations
-        </p>
+        <div style={{ textAlign: 'center', maxWidth: 680, margin: '0 auto 64px' }}>
+          <p style={{
+            fontFamily: F, fontSize: 17, fontWeight: 400,
+            color: '#8e8e95', letterSpacing: '0.2px',
+            textTransform: 'uppercase', margin: '0 0 16px',
+          }}>
+            Integrations
+          </p>
 
-        {/* Heading */}
-        <h2 style={{
-          fontFamily: F,
-          fontSize: "clamp(2rem, 3.2vw, 2.75rem)",
-          fontWeight: 700,
-          color: "#000d10",
-          letterSpacing: "-0.02em",
-          lineHeight: 1.09,
-          margin: "0 0 20px",
-          maxWidth: 640,
-        }}>
-          Every call becomes structured data your team can act on.
-        </h2>
+          <h2 style={{
+            fontFamily: F,
+            fontSize: "clamp(2rem, 3.2vw, 2.75rem)",
+            fontWeight: 700,
+            color: "#000d10",
+            letterSpacing: "-0.02em",
+            lineHeight: 1.09,
+            margin: "0 0 20px",
+          }}>
+            Every call becomes structured data your team can act on.
+          </h2>
 
-        {/* Body copy */}
-        <p style={{
-          fontFamily: F,
-          fontSize: 20,
-          fontWeight: 400,
-          color: "#8e8e95",
-          lineHeight: 1.61,
-          margin: "0 0 64px",
-          maxWidth: 520,
-        }}>
-          Every call ends with a full data profile in your CRM. Not a note. Not a voicemail. A structured record your team can actually act on.
-        </p>
+          <p style={{
+            fontFamily: F,
+            fontSize: 20,
+            fontWeight: 400,
+            color: "#8e8e95",
+            lineHeight: 1.61,
+            margin: 0,
+          }}>
+            Every call ends with a full data profile in your CRM. Not a note. Not a voicemail. A structured record your team can actually act on.
+          </p>
+        </div>
       </div>
 
       {/* Marquee */}
