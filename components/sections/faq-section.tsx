@@ -36,6 +36,19 @@ const FAQ_ITEMS = [
   },
 ]
 
+const FAQ_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map(item => ({
+    '@type': 'Question',
+    name: item.q,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.a,
+    },
+  })),
+}
+
 export default function FAQSection() {
   const [open, setOpen] = useState<number | null>(null)
   const chatBodyRef = useRef<HTMLDivElement>(null)
@@ -53,6 +66,10 @@ export default function FAQSection() {
 
   return (
     <section id="faq" style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(FAQ_JSON_LD) }}
+      />
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 16px' }}>
           FAQ

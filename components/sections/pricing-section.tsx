@@ -123,6 +123,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
   const [email, setEmail] = useState('')
   const [name, setName] = useState('')
   const [company, setCompany] = useState('')
+  const [phone, setPhone] = useState('')
 
   useEffect(() => {
     const t = setTimeout(() => setCountsActive(true), 100)
@@ -131,7 +132,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault()
-    if (!email.trim()) return
+    if (!email.trim() || !name.trim()) return
     setFormState('submitting')
     setTimeout(() => setFormState('success'), 1600)
   }
@@ -288,13 +289,14 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                 {/* Right — form */}
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div>
-                    <label style={{
+                    <label htmlFor="pricing-email" style={{
                       fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
                       letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
                     }}>
                       Work Email <span style={{ color: '#bc7155' }}>*</span>
                     </label>
                     <input
+                      id="pricing-email"
                       type="email"
                       required
                       placeholder="you@company.com"
@@ -308,14 +310,16 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
                     <div>
-                      <label style={{
+                      <label htmlFor="pricing-name" style={{
                         fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
                         letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
                       }}>
-                        Name
+                        Name <span style={{ color: '#bc7155' }}>*</span>
                       </label>
                       <input
+                        id="pricing-name"
                         type="text"
+                        required
                         placeholder="Your name"
                         value={name}
                         onChange={e => setName(e.target.value)}
@@ -325,13 +329,14 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                       />
                     </div>
                     <div>
-                      <label style={{
+                      <label htmlFor="pricing-company" style={{
                         fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
                         letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
                       }}>
                         Company
                       </label>
                       <input
+                        id="pricing-company"
                         type="text"
                         placeholder="Company name"
                         value={company}
@@ -341,6 +346,25 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
                         onBlur={handleInputBlur}
                       />
                     </div>
+                  </div>
+
+                  <div>
+                    <label htmlFor="pricing-phone" style={{
+                      fontFamily: F, fontSize: 12, fontWeight: 600, color: 'rgba(0,13,16,0.35)',
+                      letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: 8,
+                    }}>
+                      Phone Number
+                    </label>
+                    <input
+                      id="pricing-phone"
+                      type="tel"
+                      placeholder="+91 XXXXX XXXXX"
+                      value={phone}
+                      onChange={e => setPhone(e.target.value)}
+                      style={{ ...inputStyle }}
+                      onFocus={handleInputFocus}
+                      onBlur={handleInputBlur}
+                    />
                   </div>
 
                   <button
