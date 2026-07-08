@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Inter } from 'next/font/google'
+import CalEmbedInit from '@/components/cal-embed-init'
 import './globals.css'
 
 const inter = Inter({
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         <a href="#main-content" className="skip-link">Skip to main content</a>
+        <CalEmbedInit />
         {children}
       </body>
     </html>

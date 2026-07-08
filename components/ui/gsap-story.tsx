@@ -351,6 +351,7 @@ export function StorySection() {
   useEffect(() => {
     if (typeof window === 'undefined') return
     let ctx: { revert: () => void } | null = null
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
       ([{ gsap }, { ScrollTrigger }]) => {
@@ -362,32 +363,35 @@ export function StorySection() {
           const overlays = overlayRefs.current.filter((x): x is HTMLDivElement => x !== null)
           const dots     = dotsRef.current.filter((x): x is HTMLDivElement => x !== null)
 
-          // Initial hidden states
-          gsap.set(texts.slice(1),    { opacity: 0, y: 20 })
-          gsap.set(imgs.slice(1),     { opacity: 0, scale: 1.04 })
-          gsap.set(overlays.slice(1), { opacity: 0, y: 16 })
-          // First image: barely zoomed, settles slowly
-          gsap.set(imgs[0], { scale: 1.04 })
+          // Initial hidden states — opacity-only when the OS asks for reduced motion,
+          // no zoom/parallax offsets to animate away from
+          gsap.set(texts.slice(1),    { opacity: 0, y: reduceMotion ? 0 : 20 })
+          gsap.set(imgs.slice(1),     { opacity: 0, scale: reduceMotion ? 1 : 1.04 })
+          gsap.set(overlays.slice(1), { opacity: 0, y: reduceMotion ? 0 : 16 })
+          // First image: barely zoomed, settles slowly (skipped under reduced motion)
+          gsap.set(imgs[0], { scale: reduceMotion ? 1 : 1.04 })
 
           const tl = gsap.timeline()
 
-          // Slow Ken Burns settle on first image
-          tl.to(imgs[0], { scale: 1, duration: 1.4, ease: 'power1.inOut' }, 0)
+          // Slow Ken Burns settle on first image — a real zoom, so skip it entirely for reduced motion
+          if (!reduceMotion) {
+            tl.to(imgs[0], { scale: 1, duration: 1.4, ease: 'power1.inOut' }, 0)
+          }
 
           for (let i = 0; i < N - 1; i++) {
             // Text out — completes at i+0.50. Text in starts at i+0.52 (no overlap)
-            tl.to(texts[i],       { opacity: 0, y: -10, duration: 0.28, ease: 'power2.in'  }, i + 0.22)
-            tl.fromTo(texts[i+1], { opacity: 0, y: 14 },
+            tl.to(texts[i],       { opacity: 0, y: reduceMotion ? 0 : -10, duration: 0.28, ease: 'power2.in'  }, i + 0.22)
+            tl.fromTo(texts[i+1], { opacity: 0, y: reduceMotion ? 0 : 14 },
                                   { opacity: 1, y: 0,   duration: 0.30, ease: 'power2.out' }, i + 0.52)
 
             // Images can overlap slightly — both fading simultaneously is fine
-            tl.to(imgs[i],       { opacity: 0, scale: 1.01, duration: 0.34, ease: 'power2.in'  }, i + 0.24)
-            tl.fromTo(imgs[i+1], { opacity: 0, scale: 1.02 },
+            tl.to(imgs[i],       { opacity: 0, scale: reduceMotion ? 1 : 1.01, duration: 0.34, ease: 'power2.in'  }, i + 0.24)
+            tl.fromTo(imgs[i+1], { opacity: 0, scale: reduceMotion ? 1 : 1.02 },
                                   { opacity: 1, scale: 1,    duration: 0.40, ease: 'power2.out' }, i + 0.34)
 
             // Overlays: out then in, clean gap
-            tl.to(overlays[i],       { opacity: 0, y: -6,  duration: 0.22, ease: 'power2.in'  }, i + 0.26)
-            tl.fromTo(overlays[i+1], { opacity: 0, y: 10 },
+            tl.to(overlays[i],       { opacity: 0, y: reduceMotion ? 0 : -6,  duration: 0.22, ease: 'power2.in'  }, i + 0.26)
+            tl.fromTo(overlays[i+1], { opacity: 0, y: reduceMotion ? 0 : 10 },
                                       { opacity: 1, y: 0,  duration: 0.28, ease: 'power2.out' }, i + 0.60)
           }
 
@@ -396,10 +400,10 @@ export function StorySection() {
             stickyRef.current?.querySelectorAll('[data-wapp-msg]') ?? []
           ) as HTMLElement[]
           if (wappMsgs.length) {
-            gsap.set(wappMsgs, { opacity: 0, y: 7 })
+            gsap.set(wappMsgs, { opacity: 0, y: reduceMotion ? 0 : 7 })
             wappMsgs.forEach((msg, mi) => {
               tl.fromTo(msg,
-                { opacity: 0, y: 7 },
+                { opacity: 0, y: reduceMotion ? 0 : 7 },
                 { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' },
                 (N - 1) - 0.28 + mi * 0.10
               )
@@ -407,7 +411,7 @@ export function StorySection() {
           }
 
           // Qualification panel — fades in on section entry, persists throughout
-          if (qualPanelRef.current) gsap.set(qualPanelRef.current, { opacity: 0, y: 10 })
+          if (qualPanelRef.current) gsap.set(qualPanelRef.current, { opacity: 0, y: reduceMotion ? 0 : 10 })
           tl.to(qualPanelRef.current, { opacity: 1, y: 0, duration: 0.38, ease: 'power2.out' }, 0.08)
 
           // Progress bar
