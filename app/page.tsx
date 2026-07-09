@@ -104,7 +104,7 @@ function Nav() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <Image
-          src="/logo-nav.png"
+          src={light ? '/logo-nav.png' : '/logo-nav-white.png'}
           alt="realcx.ai"
           width={979}
           height={666}
@@ -544,13 +544,15 @@ function HeroSection({ ready }: { ready: boolean }) {
           fetchPriority="high"
           quality={60}
           sizes="100vw"
-          style={{ objectFit: 'cover', objectPosition: 'center', opacity: 0.55 }}
+          style={{ objectFit: 'cover', objectPosition: 'center', opacity: 0.85 }}
         />
 
-        {/* Dark vignette overlay */}
+        {/* Dark vignette overlay — center stop raised to offset the higher image
+            opacity above, so luminance behind the heading is unchanged; edges
+            are lightened too and now read visibly brighter. */}
         <div style={{
           position: 'absolute', inset: 0, zIndex: 1,
-          background: 'radial-gradient(ellipse at center, rgba(0,13,16,0.1) 0%, rgba(0,13,16,0.65) 100%)',
+          background: 'radial-gradient(ellipse at center, rgba(0,13,16,0.42) 0%, rgba(0,13,16,0.55) 100%)',
         }} />
 
         {/* Heading — entrance on ready, then fades on scroll */}
