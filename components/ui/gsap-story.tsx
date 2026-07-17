@@ -508,7 +508,7 @@ export function StorySection() {
           position: 'absolute', inset: 0, zIndex: 5,
           display: 'flex', alignItems: 'center',
         }}>
-          <div style={{ maxWidth: 1100, width: '100%', margin: '0 auto', padding: '0 52px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 72, alignItems: 'center' }}>
+          <div className="rr-story-beat rr-story-wrap" style={{ maxWidth: 1100, width: '100%', margin: '0 auto', padding: '0 52px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 72, alignItems: 'center' }}>
 
             {/* Left — qualification panel above text, in flow so they never overlap */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
@@ -581,7 +581,7 @@ export function StorySection() {
             </div>
 
             {/* Right — stacked overlay cards */}
-            <div style={{ position: 'relative', display: 'flex', justifyContent: 'flex-end' }}>
+            <div className="rr-story-visual" style={{ position: 'relative', display: 'flex', justifyContent: 'flex-end' }}>
               {BEATS.map((beat, i) => {
                 const Overlay = OVERLAYS[i]
                 return (

@@ -79,6 +79,7 @@ const NAV_LINKS = [
 
 function Nav() {
   const [light, setLight] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setLight(window.scrollY > window.innerHeight * 2.6)
@@ -87,14 +88,21 @@ function Nav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const ink = light ? '#000d10' : '#ffffff'
-  const inkMuted = light ? 'rgba(0,13,16,0.5)' : 'rgba(255,255,255,0.6)'
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth > 767) setMobileOpen(false) }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  const solid = light || mobileOpen
+  const ink = solid ? '#000d10' : '#ffffff'
+  const inkMuted = solid ? 'rgba(0,13,16,0.5)' : 'rgba(255,255,255,0.6)'
 
   return (
     <div style={{
       position: 'fixed', top: 0, left: 0, right: 0, zIndex: 40,
-      backgroundColor: light ? 'rgba(255,255,255,0.96)' : 'transparent',
-      borderBottom: light ? '1px solid rgba(0,13,16,0.08)' : 'none',
+      backgroundColor: solid ? 'rgba(255,255,255,0.96)' : 'transparent',
+      borderBottom: solid ? '1px solid rgba(0,13,16,0.08)' : 'none',
       transition: 'background-color 0.35s ease, border-color 0.35s ease',
     }}>
       <nav aria-label="Primary" style={{
@@ -104,7 +112,7 @@ function Nav() {
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
       }}>
         <Image
-          src={light ? '/logo-nav.png' : '/logo-nav-white.png'}
+          src={solid ? '/logo-nav.png' : '/logo-nav-white.png'}
           alt="realcx.ai"
           width={979}
           height={666}
@@ -122,21 +130,66 @@ function Nav() {
           ))}
         </div>
 
-        <button
-          {...getCalTriggerProps('nav')}
-          style={{
-            fontFamily: F, fontSize: 17, fontWeight: 700,
-            backgroundColor: light ? '#000d10' : '#ffffff',
-            color: light ? '#ffffff' : '#000d10',
-            padding: '11px 22px', borderRadius: 1000, textDecoration: 'none',
-            border: 'none', cursor: 'pointer',
-            transition: 'background-color 0.35s, color 0.35s',
-            letterSpacing: '0.01em',
-          }}
-          onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.85' }}
-          onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '1' }}
-        >Book a Demo</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <button
+            {...getCalTriggerProps('nav')}
+            style={{
+              fontFamily: F, fontSize: 17, fontWeight: 700,
+              backgroundColor: light ? '#000d10' : '#ffffff',
+              color: light ? '#ffffff' : '#000d10',
+              padding: '11px 22px', borderRadius: 1000, textDecoration: 'none',
+              border: 'none', cursor: 'pointer',
+              transition: 'background-color 0.35s, color 0.35s',
+              letterSpacing: '0.01em',
+            }}
+            onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.85' }}
+            onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '1' }}
+          >Book a Demo</button>
+
+          <button
+            type="button"
+            className="rr-nav-toggle"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={mobileOpen}
+            aria-controls="rr-mobile-menu"
+            onClick={() => setMobileOpen(v => !v)}
+            style={{
+              display: 'none',
+              flexDirection: 'column', justifyContent: 'center', alignItems: 'center',
+              gap: 5, width: 36, height: 36, flexShrink: 0,
+              background: 'none', border: 'none', cursor: 'pointer', padding: 0,
+            }}
+          >
+            <motion.span animate={{ rotate: mobileOpen ? 45 : 0, y: mobileOpen ? 6 : 0 }} transition={{ duration: 0.2 }} style={{ width: 20, height: 2, backgroundColor: ink, borderRadius: 1, display: 'block' }} />
+            <motion.span animate={{ opacity: mobileOpen ? 0 : 1 }} transition={{ duration: 0.2 }} style={{ width: 20, height: 2, backgroundColor: ink, borderRadius: 1, display: 'block' }} />
+            <motion.span animate={{ rotate: mobileOpen ? -45 : 0, y: mobileOpen ? -6 : 0 }} transition={{ duration: 0.2 }} style={{ width: 20, height: 2, backgroundColor: ink, borderRadius: 1, display: 'block' }} />
+          </button>
+        </div>
       </nav>
+
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            id="rr-mobile-menu"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: [0.25, 1, 0.5, 1] }}
+            style={{ overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.98)', borderBottom: '1px solid rgba(0,13,16,0.08)' }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', padding: '8px 2rem 24px' }}>
+              {NAV_LINKS.map(({ label, href }) => (
+                <a
+                  key={label}
+                  href={href}
+                  onClick={() => setMobileOpen(false)}
+                  style={{ fontFamily: F, fontSize: 18, fontWeight: 500, color: '#000d10', textDecoration: 'none', padding: '14px 0', borderBottom: '1px solid rgba(0,13,16,0.06)' }}
+                >{label}</a>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }
@@ -690,7 +743,7 @@ function Footer() {
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
 
         {/* Top grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 48, paddingBottom: 64, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="rr-footer-cols" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 48, paddingBottom: 64, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
 
           {/* Brand col */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

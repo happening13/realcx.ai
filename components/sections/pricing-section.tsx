@@ -25,7 +25,7 @@ const STEPS = [
   },
   {
     question: 'What would create the biggest impact for your business?',
-    insight: 'We’ll use your answers to recommend the most suitable RealCX deployment strategy.',
+    insight: 'We’ll use your answers to recommend the most suitable realcx.ai deployment strategy.',
     options: ['More Site Visits', 'Better Lead Qualification', 'Reduce Sales Team Workload', '24/7 Lead Coverage'],
   },
 ]
@@ -110,7 +110,7 @@ function handleInputBlur(e: React.FocusEvent<HTMLInputElement>) {
 type MetricData = { prefix: string; target: number; suffix: string; label: string }
 
 const DELIVERABLES = [
-  'Recommended RealCX package',
+  'Recommended realcx.ai package',
   'Estimated monthly investment',
   'ROI projection',
   'Implementation roadmap',
@@ -160,7 +160,7 @@ function ResultsScreen({ onRestart, metrics }: { onRestart: () => void; metrics:
           fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95',
           letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 20px',
         }}>
-          Your custom RealCX plan is ready
+          Your custom realcx.ai plan is ready
         </p>
         <h2 style={{
           fontFamily: F, fontSize: 'clamp(2rem, 3.6vw, 3rem)', fontWeight: 700,

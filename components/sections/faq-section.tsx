@@ -8,10 +8,10 @@ const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, sys
 const FAQ_ITEMS = [
   {
     q: 'How human does the AI voice actually sound?',
-    a: 'RealCX.ai uses neural text-to-speech with sub-300ms response latency, making conversations feel genuinely natural. The AI handles interruptions, pauses, topic changes, and nuanced real estate questions, not just a scripted call tree. The goal is not for the AI to deceive anyone, but for the conversation to feel effortless and unhurried for the lead.',
+    a: 'realcx.ai uses neural text-to-speech with sub-300ms response latency, making conversations feel genuinely natural. The AI handles interruptions, pauses, topic changes, and nuanced real estate questions, not just a scripted call tree. The goal is not for the AI to deceive anyone, but for the conversation to feel effortless and unhurried for the lead.',
   },
   {
-    q: 'Which languages does RealCX.ai support?',
+    q: 'Which languages does realcx.ai support?',
     a: 'We support Hindi, English, Telugu, Kannada, and Arabic, with more languages in development. Growth and Enterprise plans support mid-conversation language switching, so the AI meets the lead in their preferred language automatically, without the lead having to ask.',
   },
   {
@@ -20,10 +20,10 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What happens when a lead wants to speak to a human?',
-    a: 'RealCX.ai detects escalation intent, whether explicit or through frustration signals, and performs a warm transfer to the next available agent with a full context summary. The agent sees the lead score, conversation notes, and key data before they say a word. No cold handoffs.',
+    a: 'realcx.ai detects escalation intent, whether explicit or through frustration signals, and performs a warm transfer to the next available agent with a full context summary. The agent sees the lead score, conversation notes, and key data before they say a word. No cold handoffs.',
   },
   {
-    q: 'Is RealCX.ai TRAI and DND compliant?',
+    q: 'Is realcx.ai TRAI and DND compliant?',
     a: 'Yes. All outbound campaigns are built with TRAI regulatory compliance, DND scrubbing, and consent management as defaults. Enterprise plans include additional audit logging and compliance reporting.',
   },
   {
@@ -31,8 +31,8 @@ const FAQ_ITEMS = [
     a: 'Starter and Growth plans are typically live within 5–7 business days, including CRM setup and voice agent configuration. Enterprise plans with custom flows take 2–4 weeks. We handle all technical setup. You provide your use case, project brief, and CRM access. We deliver a running agent.',
   },
   {
-    q: 'Can RealCX.ai work with our existing Sell.do setup?',
-    a: 'Yes, and this is one of the most common configurations. RealCX.ai plugs in as the first-call layer upstream of Sell.do. We call the lead within 60 seconds of portal registration, qualify them, and push structured data into your Sell.do CRM record automatically. Your telecalling team then picks up from a pre-qualified pipeline rather than starting cold.',
+    q: 'Can realcx.ai work with our existing Sell.do setup?',
+    a: 'Yes, and this is one of the most common configurations. realcx.ai plugs in as the first-call layer upstream of Sell.do. We call the lead within 60 seconds of portal registration, qualify them, and push structured data into your Sell.do CRM record automatically. Your telecalling team then picks up from a pre-qualified pipeline rather than starting cold.',
   },
 ]
 
@@ -129,7 +129,7 @@ export default function FAQSection() {
                 </svg>
               </div>
               <span style={{ fontFamily: F, fontSize: 17, fontWeight: 700, color: '#000d10' }}>
-                RealCX.ai: Common Questions
+                realcx.ai: Common Questions
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
