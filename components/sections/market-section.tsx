@@ -46,7 +46,7 @@ const GLOBE_REGIONS = [
 
 export default function MarketSection() {
   return (
-    <section style={{ backgroundColor: '#000d10', padding: 0 }}>
+    <section id="markets" style={{ backgroundColor: '#000d10', padding: 0 }}>
 
       {/* City image panels */}
       <div className="rr-market-cols" style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr 1fr 1fr', minHeight: '72vh' }}>

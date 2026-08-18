@@ -19,7 +19,7 @@ export default function ScaleSection() {
   const aiVisits        = Math.round(aiQualified * 0.62)
 
   return (
-    <section style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
+    <section id="scale" style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
       <div ref={ref} style={{ maxWidth: 1200, margin: '0 auto' }}>
 
         {/* Left copy + Right comparison side by side */}

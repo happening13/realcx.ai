@@ -1,11 +1,18 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter } from 'next/font/google'
+import { Inter, Noto_Sans_Telugu } from 'next/font/google'
 import CalEmbedInit from '@/components/cal-embed-init'
 import './globals.css'
 
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+  weight: ['400', '700'],
+})
+
+const notoSansTelugu = Noto_Sans_Telugu({
+  subsets: ['telugu'],
+  variable: '--font-telugu',
   display: 'swap',
   weight: ['400', '700'],
 })
@@ -112,7 +119,7 @@ const websiteJsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${inter.variable} ${notoSansTelugu.variable}`}>
       <body style={{ fontFamily: "'HelveticaNowDisplay', var(--font-inter), 'Inter', 'Neue Haas Grotesk Display', ui-sans-serif, system-ui, sans-serif" }}>
         <script
           type="application/ld+json"

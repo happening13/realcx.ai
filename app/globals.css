@@ -265,6 +265,10 @@ a {
 
 @media (max-width: 1023px) {
   .rr-hiw-cols { grid-template-columns: 1fr !important; gap: 48px !important; }
+  /* Floating cards are absolutely positioned at fixed desktop offsets —
+     once the column stacks below the steps, hide them rather than let
+     them overlap/overflow at arbitrary widths. */
+  .rr-hiw-visual { display: none !important; }
 }
 
 /* ── Market: 1.25fr 1fr 1fr 1fr → 2×2 → stacked ────────────────────────── */

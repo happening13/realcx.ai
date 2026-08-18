@@ -2,8 +2,274 @@
 
 import { useState, useEffect, useRef, useCallback, type FormEvent } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { getCalTriggerProps } from '@/lib/cal-config'
 
 const F = "'HelveticaNowDisplay', var(--font-inter), 'Inter', ui-sans-serif, system-ui, sans-serif"
+
+// ─── Pricing tiers ─────────────────────────────────────────────────────────────
+
+type Region = 'IND' | 'UAE' | 'USA'
+
+interface PlanData {
+  id: string
+  name: string
+  tagline: string
+  price: string
+  period: string
+  setupFee: string
+  minutes: number
+  overage: string
+  bookingFee: string
+  contract: string
+  popular: boolean
+  enterprise: boolean
+  extras: string[]
+}
+
+const PRICING: Record<Region, PlanData[]> = {
+  IND: [
+    {
+      id: 'starter', name: 'Starter', tagline: 'Single-project developer or small brokerage',
+      price: '35,000', period: '/mo', setupFee: '₹50,000 one-time',
+      minutes: 500, overage: '₹15 / min', bookingFee: '₹500 / confirmed site visit',
+      contract: 'Month-to-month, 3-mo minimum', popular: false, enterprise: false,
+      extras: [],
+    },
+    {
+      id: 'growth', name: 'Growth', tagline: 'Multi-project developer or 30+ unit/mo brokerage',
+      price: '1,25,000', period: '/mo', setupFee: '₹1,00,000 one-time',
+      minutes: 2500, overage: '₹12 / min', bookingFee: '₹400 / confirmed site visit',
+      contract: '12-month annual', popular: true, enterprise: false,
+      extras: ['Smart follow-up sequences', 'Mid-call language switching', 'Real-time analytics', 'Priority support'],
+    },
+    {
+      id: 'enterprise', name: 'Enterprise', tagline: 'Large developer (1000+ units/year) or branded brokerage',
+      price: '3,00,000+', period: '/mo', setupFee: '₹2,50,000 one-time',
+      minutes: 8000, overage: '₹10 / min', bookingFee: 'Negotiated',
+      contract: '24-mo + custom SLA', popular: false, enterprise: true,
+      extras: ['Custom AI voice & persona', 'Dedicated account manager', 'Custom SLA & audit logging', 'White-label option'],
+    },
+  ],
+  UAE: [
+    {
+      id: 'starter', name: 'Starter', tagline: 'Single-project developer or boutique agency',
+      price: '1,800', period: '/mo', setupFee: 'AED 3,000 one-time',
+      minutes: 600, overage: 'AED 0.65 / min', bookingFee: 'AED 25 / confirmed visit',
+      contract: 'Month-to-month', popular: false, enterprise: false,
+      extras: [],
+    },
+    {
+      id: 'growth', name: 'Growth', tagline: 'Multi-project developer or growing sales team',
+      price: '6,500', period: '/mo', setupFee: 'AED 6,500 one-time',
+      minutes: 2500, overage: 'AED 0.55 / min', bookingFee: 'AED 20 / confirmed visit',
+      contract: '12-month annual', popular: true, enterprise: false,
+      extras: ['Smart follow-up sequences', 'Mid-call language switching', 'Real-time analytics', 'Priority support'],
+    },
+    {
+      id: 'enterprise', name: 'Enterprise', tagline: 'Large developer or branded international brokerage',
+      price: '18,000+', period: '/mo', setupFee: 'AED 18,000 one-time',
+      minutes: 7500, overage: 'AED 0.45 / min', bookingFee: 'Negotiable',
+      contract: '24-mo + custom SLA', popular: false, enterprise: true,
+      extras: ['Custom AI voice & persona', 'Dedicated account manager', 'Custom SLA & audit logging', 'White-label option'],
+    },
+  ],
+  USA: [
+    {
+      id: 'starter', name: 'Starter', tagline: 'Independent broker or small real estate team',
+      price: '499', period: '/mo', setupFee: '$799 one-time',
+      minutes: 600, overage: '$0.18 / min', bookingFee: '$6 / confirmed visit',
+      contract: 'Month-to-month', popular: false, enterprise: false,
+      extras: [],
+    },
+    {
+      id: 'growth', name: 'Growth', tagline: 'Mid-size brokerage or multi-office team',
+      price: '1,799', period: '/mo', setupFee: '$1,799 one-time',
+      minutes: 2500, overage: '$0.15 / min', bookingFee: '$5 / confirmed visit',
+      contract: '12-month annual', popular: true, enterprise: false,
+      extras: ['Smart follow-up sequences', 'Mid-call language switching', 'Real-time analytics', 'Priority support'],
+    },
+    {
+      id: 'enterprise', name: 'Enterprise', tagline: 'Large developer or national brokerage',
+      price: '4,999+', period: '/mo', setupFee: '$4,999 one-time',
+      minutes: 7500, overage: '$0.12 / min', bookingFee: 'Negotiable',
+      contract: '24-mo + custom SLA', popular: false, enterprise: true,
+      extras: ['Custom AI voice & persona', 'Dedicated account manager', 'Custom SLA & audit logging', 'White-label option'],
+    },
+  ],
+}
+
+const CURRENCY_SYMBOL: Record<Region, string> = { IND: '₹', UAE: 'AED ', USA: '$' }
+
+const COMMON_FEATURES = [
+  'Unlimited user seats',
+  'Multi-agent creation',
+  'Sub-60 second lead response',
+  'Native CRM integrations',
+  'Automated appointment booking',
+  'TRAI & DND compliant',
+  'WhatsApp & SMS confirmations',
+]
+
+function TierCheckIcon({ color = 'rgba(0,13,16,0.35)' }: { color?: string }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ flexShrink: 0 }}>
+      <circle cx="7" cy="7" r="6.5" stroke={color} strokeOpacity="0.4"/>
+      <path d="M4 7l2 2 4-4" stroke={color} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  )
+}
+
+function PricingTiers() {
+  const [region, setRegion] = useState<Region>('IND')
+  const plans = PRICING[region]
+  const sym = CURRENCY_SYMBOL[region]
+
+  return (
+    <div style={{ marginBottom: 88 }}>
+      <div style={{ marginBottom: 48 }}>
+        <p style={{ fontFamily: F, fontSize: 17, fontWeight: 400, color: '#8e8e95', letterSpacing: '0.2px', textTransform: 'uppercase', margin: '0 0 16px' }}>
+          Pricing
+        </p>
+        <h2 style={{ fontFamily: F, fontSize: 'clamp(2rem, 3.2vw, 2.75rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1.09, margin: '0 0 16px' }}>
+          Simple, transparent pricing.
+        </h2>
+        <p style={{ fontFamily: F, fontSize: 20, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 32px' }}>
+          7-day free trial on every plan. No credit card required.
+        </p>
+
+        {/* Region switcher */}
+        <div style={{
+          display: 'inline-flex', alignItems: 'center',
+          backgroundColor: 'rgba(0,13,16,0.04)', borderRadius: 1000, padding: 4,
+          gap: 2, border: '1px solid rgba(0,13,16,0.08)',
+        }}>
+          {(['IND', 'UAE', 'USA'] as Region[]).map(r => (
+            <button
+              key={r}
+              onClick={() => setRegion(r)}
+              style={{
+                fontFamily: F, fontSize: 17, fontWeight: region === r ? 700 : 400,
+                padding: '11px 22px', borderRadius: 1000, border: 'none', cursor: 'pointer',
+                backgroundColor: region === r ? '#000d10' : 'transparent',
+                color: region === r ? '#ffffff' : 'rgba(0,13,16,0.5)',
+                transition: 'all 0.2s',
+              }}
+            >
+              {r === 'IND' ? '🇮🇳 India' : r === 'UAE' ? '🇦🇪 UAE' : '🇺🇸 USA'}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Cards */}
+      <div className="rr-grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+        {plans.map(plan => {
+          const highlighted = plan.popular
+          return (
+            <div
+              key={plan.id}
+              style={{
+                borderRadius: 0,
+                border: `1px solid ${highlighted ? '#bc7155' : 'rgba(0,13,16,0.08)'}`,
+                backgroundColor: highlighted ? 'rgba(188,113,85,0.04)' : '#ffffff',
+                padding: '32px 28px',
+                display: 'flex', flexDirection: 'column',
+                position: 'relative',
+              }}
+            >
+              {plan.popular && (
+                <div style={{
+                  position: 'absolute', top: -14, left: 28,
+                  backgroundColor: '#bc7155', color: '#ffffff',
+                  fontFamily: F, fontSize: 13, fontWeight: 700,
+                  letterSpacing: '0.06em', textTransform: 'uppercase',
+                  padding: '4px 14px', borderRadius: 1000,
+                  whiteSpace: 'nowrap',
+                }}>
+                  Most Popular
+                </div>
+              )}
+
+              <p style={{ fontFamily: F, fontSize: 13, fontWeight: 700, color: '#8e8e95', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 6px' }}>
+                {plan.name}
+              </p>
+              <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', lineHeight: 1.61, margin: '0 0 24px' }}>
+                {plan.tagline}
+              </p>
+
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 4, marginBottom: 4 }}>
+                <span style={{ fontFamily: F, fontSize: 17, color: 'rgba(0,13,16,0.4)' }}>{sym}</span>
+                <span style={{ fontFamily: F, fontSize: 'clamp(1.75rem, 3vw, 2.5rem)', fontWeight: 700, color: '#000d10', letterSpacing: '-0.02em', lineHeight: 1 }}>
+                  {plan.price}
+                </span>
+                <span style={{ fontFamily: F, fontSize: 17, color: '#8e8e95' }}>{plan.period}</span>
+              </div>
+              <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', margin: '0 0 24px' }}>
+                + {plan.setupFee}
+              </p>
+
+              <div style={{
+                backgroundColor: 'rgba(0,13,16,0.03)',
+                border: '1px solid rgba(0,13,16,0.08)',
+                borderRadius: 0, padding: '12px 16px', marginBottom: 24,
+              }}>
+                <p style={{ fontFamily: F, fontSize: 17, fontWeight: 700, color: '#000d10', margin: '0 0 4px' }}>
+                  {plan.minutes.toLocaleString()} minutes / month included
+                </p>
+                <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', margin: 0, lineHeight: 1.61 }}>
+                  Overage: {plan.overage} · {plan.bookingFee}
+                </p>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: plan.extras.length ? 20 : 0 }}>
+                {COMMON_FEATURES.map(f => (
+                  <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <TierCheckIcon color="rgba(0,13,16,0.35)" />
+                    <span style={{ fontFamily: F, fontSize: 17, color: 'rgba(0,13,16,0.75)', lineHeight: 1.61 }}>{f}</span>
+                  </div>
+                ))}
+              </div>
+
+              {plan.extras.length > 0 && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 16, borderTop: '1px solid rgba(0,13,16,0.07)', marginBottom: 0 }}>
+                  {plan.extras.map(f => (
+                    <div key={f} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <TierCheckIcon color="#bc7155" />
+                      <span style={{ fontFamily: F, fontSize: 17, color: 'rgba(0,13,16,0.75)', lineHeight: 1.61 }}>{f}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <p style={{ fontFamily: F, fontSize: 17, color: '#8e8e95', margin: '20px 0 24px' }}>
+                {plan.contract}
+              </p>
+
+              <button
+                {...getCalTriggerProps(`pricing_${plan.id}_${region.toLowerCase()}`)}
+                style={{
+                  fontFamily: F, fontSize: 17, fontWeight: 700,
+                  textAlign: 'center',
+                  padding: '15px 22px', borderRadius: 1000,
+                  display: 'block', marginTop: 'auto', width: '100%',
+                  backgroundColor: highlighted ? '#bc7155' : 'transparent',
+                  color: highlighted ? '#ffffff' : '#000d10',
+                  border: highlighted ? 'none' : '1.5px solid rgba(0,13,16,0.15)',
+                  cursor: 'pointer',
+                  transition: 'opacity 0.2s',
+                }}
+                onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '0.82' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.opacity = '1' }}
+              >
+                {plan.enterprise ? 'Talk to sales' : 'Start free trial'}
+              </button>
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 const TOTAL_STEPS = 4
 
@@ -522,7 +788,10 @@ export default function PricingSection() {
     <section id="pricing" style={{ backgroundColor: '#ffffff', padding: '120px 2rem' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
 
-        <AnimatePresence mode="wait">
+        <PricingTiers />
+
+        <div style={{ borderTop: '1px solid rgba(0,13,16,0.08)', paddingTop: 80 }}>
+          <AnimatePresence mode="wait">
           {phase === 'quiz' && (
             <motion.div
               key="quiz-wrapper"
@@ -762,7 +1031,8 @@ export default function PricingSection() {
           {phase === 'results' && (
             <ResultsScreen onRestart={restart} metrics={computeMetrics(finalAnswersRef.current)} />
           )}
-        </AnimatePresence>
+          </AnimatePresence>
+        </div>
 
       </div>
     </section>

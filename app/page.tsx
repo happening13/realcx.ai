@@ -12,8 +12,8 @@ const IntegrationHeroLazy   = dynamic(() => import('@/components/ui/integration-
 const VoiceSectionLazy      = dynamic(() => import('@/components/sections/voice-section'))
 const PricingSectionLazy    = dynamic(() => import('@/components/sections/pricing-section'))
 const FAQSectionLazy        = dynamic(() => import('@/components/sections/faq-section'))
-const StorySectionLazy      = dynamic(() => import('@/components/ui/gsap-story').then(m => ({ default: m.StorySection })))
 const ScaleSectionLazy      = dynamic(() => import('@/components/sections/scale-section'))
+const HowItWorksSectionLazy = dynamic(() => import('@/components/sections/how-it-works-section'))
 const MarketSectionLazy     = dynamic(() => import('@/components/sections/market-section'))
 const FooterCTASectionLazy  = dynamic(() => import('@/components/sections/footer-cta-section'))
 
@@ -114,10 +114,10 @@ function Nav() {
         <Image
           src={solid ? '/logo-nav.png' : '/logo-nav-white.png'}
           alt="realcx.ai"
-          width={979}
-          height={666}
+          width={831}
+          height={217}
           priority
-          style={{ height: 32, width: 'auto' }}
+          style={{ height: 28, width: 'auto' }}
         />
 
         <div className="rr-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
@@ -513,6 +513,7 @@ function CallPlayer({ playing, onToggle, visibleMessages }: {
 
 function HeroSection({ ready }: { ready: boolean }) {
   const { scrollY } = useScroll()
+  const prefersReducedMotion = useReducedMotion()
   const [callPlaying, setCallPlaying] = useState(false)
   const [visibleMessages, setVisibleMessages] = useState(0)
   const heroAudioRef = useRef<HTMLAudioElement | null>(null)
@@ -587,26 +588,36 @@ function HeroSection({ ready }: { ready: boolean }) {
         position: 'sticky', top: 0, height: '100vh',
         overflow: 'hidden', backgroundColor: '#000d10',
       }}>
-        {/* Hero background image */}
-        <Image
-          src="/Hero image 1.png"
-          alt=""
-          aria-hidden="true"
-          fill
-          priority
-          fetchPriority="high"
-          quality={60}
-          sizes="100vw"
-          style={{ objectFit: 'cover', objectPosition: 'center', opacity: 0.85 }}
-        />
-
-        {/* Dark vignette overlay — center stop raised to offset the higher image
-            opacity above, so luminance behind the heading is unchanged; edges
-            are lightened too and now read visibly brighter. */}
-        <div style={{
-          position: 'absolute', inset: 0, zIndex: 1,
-          background: 'radial-gradient(ellipse at center, rgba(0,13,16,0.42) 0%, rgba(0,13,16,0.55) 100%)',
-        }} />
+        {/* Hero background — video, falling back to the static frame for
+            prefers-reduced-motion users */}
+        {prefersReducedMotion ? (
+          <Image
+            src="/Hero image 1.png"
+            alt=""
+            aria-hidden="true"
+            fill
+            priority
+            fetchPriority="high"
+            quality={60}
+            sizes="100vw"
+            style={{ objectFit: 'cover', objectPosition: 'center' }}
+          />
+        ) : (
+          <video
+            aria-hidden="true"
+            autoPlay
+            muted
+            loop
+            playsInline
+            poster="/Hero image 1.png"
+            style={{
+              position: 'absolute', inset: 0, width: '100%', height: '100%',
+              objectFit: 'cover', objectPosition: 'center',
+            }}
+          >
+            <source src="/Hero Image video.mp4" type="video/mp4" />
+          </video>
+        )}
 
         {/* Heading — entrance on ready, then fades on scroll */}
         <div style={{ position: 'absolute', inset: 0, zIndex: 2, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '0 2rem' }}>
@@ -713,26 +724,18 @@ const FOOTER_NAV = [
   {
     heading: 'Product',
     links: [
-      { label: 'Capability',     href: '#capability'   },
+      { label: 'Capability',    href: '#capability'   },
+      { label: 'How It Works',  href: '#how-it-works' },
+      { label: 'Built for Scale', href: '#scale'      },
       { label: 'Pricing',       href: '#pricing'      },
-      { label: 'Integrations',  href: '#integrations' },
     ],
   },
   {
     heading: 'Company',
     links: [
-      { label: 'About',    href: '#about'   },
-      { label: 'Blog',     href: '#blog'    },
-      { label: 'Careers',  href: '#careers' },
+      { label: 'Markets',  href: '#markets' },
+      { label: 'FAQ',      href: '#faq'     },
       { label: 'Contact',  href: '#contact' },
-    ],
-  },
-  {
-    heading: 'Markets',
-    links: [
-      { label: 'Hyderabad',  href: '#markets' },
-      { label: 'Bengaluru',  href: '#markets' },
-      { label: 'Dubai',      href: '#markets' },
     ],
   },
 ]
@@ -743,7 +746,7 @@ function Footer() {
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
 
         {/* Top grid */}
-        <div className="rr-footer-cols" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 48, paddingBottom: 64, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="rr-footer-cols" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 48, paddingBottom: 64, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
 
           {/* Brand col */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
@@ -865,7 +868,7 @@ export default function Page() {
       <main id="main-content">
         <HeroSection ready={!loaderVisible} />
         <ScaleSectionLazy />
-        <StorySectionLazy />
+        <HowItWorksSectionLazy />
         <VoiceSectionLazy />
         <IntegrationHeroLazy />
         <PricingSectionLazy />
@@ -879,7 +882,7 @@ export default function Page() {
           backgroundColor: '#2D54E8',
           overflow: 'hidden',
           whiteSpace: 'nowrap',
-          padding: '13px 0',
+          padding: '7px 0',
           userSelect: 'none',
         }}>
           <div className="happening-marquee" style={{ display: 'inline-flex', gap: 0 }}>
@@ -887,7 +890,7 @@ export default function Page() {
               <span key={i} style={{
                 display: 'inline-flex', alignItems: 'center', gap: '14px',
                 paddingRight: 14,
-                fontFamily: F, fontSize: 14, color: 'rgba(255,255,255,0.82)',
+                fontFamily: F, fontSize: 12, color: 'rgba(255,255,255,0.82)',
               }}>
                 <span style={{ color: 'rgba(255,255,255,0.4)', fontSize: 5 }}>●</span>
                 {'Made with ♥ by '}
@@ -896,7 +899,7 @@ export default function Page() {
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
-                    fontFamily: F, fontSize: 14, fontWeight: 700,
+                    fontFamily: F, fontSize: 12, fontWeight: 700,
                     color: '#ffffff', textDecoration: 'none',
                     transition: 'opacity 0.2s',
                   }}
