@@ -636,12 +636,14 @@ function HeroSection({ ready }: { ready: boolean }) {
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 8,
                 padding: '7px 16px', borderRadius: 1000, marginBottom: 28,
-                border: '1px solid rgba(255,255,255,0.18)',
-                backgroundColor: 'rgba(255,255,255,0.06)',
+                border: '1px solid rgba(255,255,255,0.28)',
+                backgroundColor: 'rgba(0,13,16,0.55)',
+                backdropFilter: 'blur(8px)',
+                WebkitBackdropFilter: 'blur(8px)',
               }}
             >
               <span style={{ width: 6, height: 6, borderRadius: '50%', backgroundColor: '#bc7155', flexShrink: 0 }} />
-              <span style={{ fontFamily: F, fontSize: 14, fontWeight: 400, color: 'rgba(255,255,255,0.75)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>AI Voice Agent for Real Estate</span>
+              <span style={{ fontFamily: F, fontSize: 14, fontWeight: 400, color: '#ffffff', letterSpacing: '0.08em', textTransform: 'uppercase' }}>AI Voice Agent for Real Estate</span>
             </motion.div>
 
             {/* Scroll-driven fade */}
