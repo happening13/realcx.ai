@@ -648,9 +648,13 @@ function HeroSection({ ready }: { ready: boolean }) {
 
             {/* Scroll-driven fade */}
             <motion.div style={{ opacity: headingOp, y: headingY, textAlign: 'center' }}>
-              <h1 style={{ fontFamily: F, fontSize: 'clamp(2.5rem, 5.5vw, 5.5rem)', fontWeight: 700, letterSpacing: '-0.03em', lineHeight: 1.06, margin: 0 }}>
-                <span style={{ display: 'block', color: '#ffffff' }}>Your team calls 15.</span>
-                <span style={{ display: 'block', color: '#ffffff', marginBottom: 36 }}><span style={{ color: '#bc7155' }}>realcx.ai</span> calls all 500.</span>
+              <h1 style={{
+                fontFamily: F, fontSize: 'clamp(2.5rem, 5.5vw, 5.5rem)', fontWeight: 700,
+                letterSpacing: '-0.03em', lineHeight: 1.06, margin: 0, color: '#ffffff',
+                textShadow: '0 2px 28px rgba(0,0,0,0.5), 0 1px 6px rgba(0,0,0,0.55)',
+              }}>
+                <span style={{ display: 'block' }}>Your team calls 15.</span>
+                <span style={{ display: 'block', marginBottom: 36 }}>realcx.ai calls all 500.</span>
               </h1>
 
               {/* CTA */}
